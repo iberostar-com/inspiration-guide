@@ -98,12 +98,14 @@ stages:
       and(
         ne(variables['Build.Reason'], 'PullRequest'),
         in(dependencies.SonarCloud.result, 'Succeeded', 'SucceededWithIssues'),
-        in(dependencies.Approval_SonarCloud.result, 'Succeeded', 'Skipped'),
+        or(
+          eq(dependencies.Approval_SonarCloud.result, 'Succeeded'),
+          not(and(eq(dependencies.SonarCloud.result, 'SucceededWithIssues'), eq(variables['Build.SourceBranchName'], 'main')))
+        ),
         or(
           eq(variables['Build.SourceBranch'], 'refs/heads/main'),
           eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
-          eq(variables['Build.SourceBranch'], 'refs/heads/qa'),
-          eq(variables['Build.SourceBranch'], 'refs/heads/stage')
+          eq(variables['Build.SourceBranch'], 'refs/heads/qa')
         )
       )
     pool:
@@ -129,8 +131,11 @@ stages:
       and(
         ne(variables['Build.Reason'], 'PullRequest'),
         in(dependencies.SonarCloud.result, 'Succeeded', 'SucceededWithIssues'),
-        in(dependencies.Approval_SonarCloud.result, 'Succeeded', 'Skipped'),
-        in(dependencies.Approval_Push_CloudManager.result, 'Succeeded', 'Skipped'),
+        or(
+          eq(dependencies.Approval_SonarCloud.result, 'Succeeded'),
+          not(and(eq(dependencies.SonarCloud.result, 'SucceededWithIssues'), eq(variables['Build.SourceBranchName'], 'main')))
+        ),
+        eq(dependencies.Approval_Push_CloudManager.result, 'Succeeded'),
         or(
           eq(variables['Build.SourceBranch'], 'refs/heads/main'),
           eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
