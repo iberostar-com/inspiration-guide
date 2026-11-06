@@ -13,6 +13,8 @@ variables:
   - group: 'p84-grscms-eds-inspiration-guide'
 
   - ${{ if eq(variables['Build.SourceBranchName'], 'main') }}:
+      - group: 'p84-grscms-prod'
+  - ${{ if eq(variables['Build.SourceBranchName'], 'stage') }}:
       - group: 'p84-grscms-stage'
   - ${{ if eq(variables['Build.SourceBranchName'], 'qa') }}:
       - group: 'p84-grscms-qa'
@@ -105,7 +107,8 @@ stages:
         or(
           eq(variables['Build.SourceBranch'], 'refs/heads/main'),
           eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
-          eq(variables['Build.SourceBranch'], 'refs/heads/qa')
+          eq(variables['Build.SourceBranch'], 'refs/heads/qa'),
+          eq(variables['Build.SourceBranch'], 'refs/heads/stage')
         )
       )
     pool:
@@ -220,7 +223,7 @@ stages:
     condition: |
       and(
         in(dependencies.MirrorPush_CloudManager_Merge.result, 'Succeeded', 'SucceededWithIssues'),
-        in(variables['Build.SourceBranchName'], 'main', 'qa', 'develop')
+        in(variables['Build.SourceBranchName'], 'main', 'stage', 'qa', 'develop')
       )
     pool:
       name: $(agentPoolName)
