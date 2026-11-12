@@ -1,5 +1,43 @@
+
 sitemaps:
-  default:
-    source: /query-index.json
-    destination: /sitemap.xml
+  inspiration-guide:
     lastmod: YYYY-MM-DD
+
+    languages:
+      es-es:
+        source: /es-es/inspiration-guide/articles-index.json
+        destination: /es-es/inspiration-guide/sitemap.xml
+        hreflang: es-ES
+
+      en-us:
+        source: /en-us/inspiration-guide/articles-index.json
+        destination: /en-us/inspiration-guide/sitemap.xml
+        hreflang: en-US
+
+      en-gb:
+        source: /en-gb/inspiration-guide/articles-index.json
+        destination: /en-gb/inspiration-guide/sitemap.xml
+        hreflang: en-GB
+
+      fr-fr:
+        source: /fr-fr/inspiration-guide/articles-index.json
+        destination: /fr-fr/inspiration-guide/sitemap.xml
+        hreflang: fr-FR
+
+      de-de:
+        source: /de-de/inspiration-guide/articles-index.json
+        destination: /de-de/inspiration-guide/sitemap.xml
+        hreflang: de-DE
+
+      pt-br:
+        source: /pt-br/inspiration-guide/articles-index.json
+        destination: /pt-br/inspiration-guide/sitemap.xml
+        hreflang: pt-BR
+
+index:
+  - /es-es/inspiration-guide/sitemap.xml
+  - /en-us/inspiration-guide/sitemap.xml
+  - /en-gb/inspiration-guide/sitemap.xml
+  - /fr-fr/inspiration-guide/sitemap.xml
+  - /de-de/inspiration-guide/sitemap.xml
+  - /pt-br/inspiration-guide/sitemap.xml
