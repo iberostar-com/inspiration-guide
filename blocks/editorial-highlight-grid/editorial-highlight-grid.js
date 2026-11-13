@@ -5,7 +5,9 @@ import {
   getPageCategoryPath,
 } from '../../scripts/inspiration-data.js';
 import { createArticleCard } from '../../scripts/iberostar/article-card.js';
-import { toPageHref, toPublicPagePath } from '../../scripts/iberostar/page-links.js';
+import {
+  getTypedPageSuffix, sameArticlePath, toPageHref, toPublicPagePath,
+} from '../../scripts/iberostar/page-links.js';
 import { getTranslation } from '../../scripts/iberostar/i18n.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
@@ -57,7 +59,7 @@ function getArticleLocale(article) {
   if (!normalized) return '';
 
   try {
-    const pathname = new URL(normalized, window.location.origin).pathname || '';
+    const pathname = new URL(toPublicPagePath(normalized), window.location.origin).pathname || '';
     const match = pathname.match(LOCALE_PATTERN)?.[0] || '';
     return match.replaceAll('/', '').toLowerCase();
   } catch {
@@ -129,24 +131,15 @@ function readSource(block) {
 }
 
 function readPageSize(block) {
-  const value = textByProp(block, 'pageSize') || block.getAttribute('data-page-size') || '';
+  const value = textByProp(block, 'pageSize')
+    || block.getAttribute('data-page-size')
+    || getConfigRows(block)[5]?.textContent?.trim()
+    || '';
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 4;
 }
 
 // ---------- default variant (auto/manual list with "load more") ----------
-
-function getContextSegment(name) {
-  const segments = window.location.pathname.split('/').filter(Boolean);
-  const idx = segments.indexOf(name);
-  if (idx < 0) return '';
-  const value = segments[idx + 1] || '';
-  return decodeURIComponent(value).replace(/\.html?$/i, '').trim().toLowerCase();
-}
-
-function getContextTag() {
-  return getContextSegment('tag');
-}
 
 // The current tag/category comes from the page metadata (Article Primary Category /
 // Article Tags), emitted as meta tags. URL segments are only a fallback.
@@ -159,6 +152,10 @@ function normalizeSlug(value) {
   if (!raw) return '';
   const afterNamespace = raw.includes(':') ? raw.split(':').pop() : raw;
   return afterNamespace.split('/').pop().trim();
+}
+
+function getContextTag() {
+  return normalizeSlug(getTypedPageSuffix('tag'));
 }
 
 // An authored category override (aem-tag id such as `inspiration-guide:categorías/destinos`)
@@ -186,16 +183,16 @@ function getCurrentTags() {
   return fromUrl ? [fromUrl] : [];
 }
 
-function manualItems(block) {
-  return getArticleRows(block).map((row, index) => {
-    const cells = [...row.children];
-    const image = cells[0]?.querySelector('img')?.src || '';
-    const title = cells[1]?.textContent?.trim() || `Manual article ${index + 1}`;
-    const summary = cells[2]?.textContent?.trim() || '';
-    const href = cells[3]?.textContent?.trim() || '#';
-    return {
-      id: `m-${index + 1}`, image, title, summary, href,
-    };
+function articleHasTag(article, tag) {
+  const target = tag.trim().toLowerCase();
+  if (!target) return false;
+
+  return (article.tags || []).some((value) => {
+    const normalized = `${value || ''}`.trim().toLowerCase();
+    if (!normalized) return false;
+    if (normalized === target) return true;
+    return normalized.split('/').pop().trim() === target
+      || normalized.split(':').pop().trim() === target;
   });
 }
 
@@ -215,8 +212,10 @@ function sortArticles(articles, order) {
 async function autoItems(block, source) {
   const all = filterArticlesByCurrentLocale(await getArticles());
   if (source === 'auto-tag') {
-    const tag = getContextTag();
-    return sortArticles(all.filter((article) => !tag || article.tags.includes(tag)), 'newest')
+    const tags = getCurrentTags();
+    return sortArticles(all.filter((article) => (
+      !tags.length || tags.some((tag) => articleHasTag(article, tag))
+    )), 'newest')
       .map((article) => ({ ...article, href: article.href || `/article/${article.id}` }));
   }
   if (source === 'auto-category') {
@@ -230,6 +229,15 @@ async function autoItems(block, source) {
 function createCard(item) {
   const li = document.createElement('li');
   li.className = 'editorial-highlight-card';
+
+  if (item.sourceRow) moveInstrumentation(item.sourceRow, li);
+  if (item.unresolved) {
+    const placeholder = document.createElement('p');
+    placeholder.className = 'editorial-highlight-grid-placeholder';
+    placeholder.textContent = item.title;
+    li.append(placeholder);
+    return li;
+  }
 
   const article = document.createElement('article');
 
@@ -262,20 +270,97 @@ function createCard(item) {
 }
 
 function renderPage(list, items, pageSize, currentPage) {
-  list.replaceChildren();
   const start = currentPage * pageSize;
   const chunk = items.slice(start, start + pageSize);
   chunk.forEach((item) => list.append(createCard(item)));
   return start + chunk.length < items.length;
 }
 
+// ---------- home variant (manual list of article references) ----------
+
+// aem.live normalizes the published slug (lowercase, accents stripped, repeated
+// dashes collapsed) while the authored aem-content reference keeps the original
+// node name, so both sides must be canonicalized before comparing.
+function normalizePath(value) {
+  const publicPath = toPublicPagePath(`${value || ''}`.trim());
+  return publicPath
+    .replace(/\.html$/, '')
+    .replace(/\/+$/, '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/-+/g, '-');
+}
+
+function findArticle(articles, refPath) {
+  const target = normalizePath(refPath);
+  if (!target) return null;
+  const directMatch = articles.find((article) => {
+    const candidate = normalizePath(article.path || article.url || article.href);
+    return candidate && (candidate === target
+      || candidate.endsWith(target) || target.endsWith(candidate));
+  });
+  if (directMatch) return directMatch;
+
+  return articles.find((article) => (
+    sameArticlePath(article.path || article.url || article.href, refPath)
+  )) || null;
+}
+
+function getRefPath(row) {
+  const link = row.querySelector('a[href]');
+  if (link) return link.getAttribute('href') || '';
+  return row.textContent?.trim() || '';
+}
+
+async function manualItems(block, labels) {
+  const rows = getArticleRows(block);
+  const all = rows.some((row) => row.children.length < 4) ? await getArticles() : [];
+  const isEditor = !!block.closest('[data-aue-resource]');
+
+  return rows.map((row, index) => {
+    const cells = [...row.children];
+    if (cells.length < 4) {
+      const refPath = getRefPath(row);
+      const article = findArticle(all, refPath);
+      if (article) {
+        return {
+          ...article,
+          resourcePath: article.resourcePath || (refPath.startsWith('/content/') ? refPath : ''),
+          sourceRow: row,
+        };
+      }
+      if (!isEditor) {
+        // eslint-disable-next-line no-console
+        console.warn('[editorial-highlight-grid] Article reference not found', refPath);
+        return null;
+      }
+      return { title: labels.selectArticle, sourceRow: row, unresolved: true };
+    }
+
+    return {
+      id: `m-${index + 1}`,
+      image: cells[0]?.querySelector('img')?.src || '',
+      title: cells[1]?.textContent?.trim() || `Manual article ${index + 1}`,
+      summary: cells[2]?.textContent?.trim() || '',
+      href: cells[3]?.textContent?.trim() || '#',
+      sourceRow: row,
+    };
+  }).filter(Boolean);
+}
+
 async function decorateDefault(block) {
   const source = readSource(block);
-  const pageSize = Number.parseInt(block.getAttribute('data-page-size') || '4', 10);
+  const pageSize = readPageSize(block);
   const labels = await getUiLabels();
-  const ctaLabel = block.getAttribute('data-cta-label') || labels.loadMore;
+  const ctaLabel = textByProp(block, 'ctaLabel')
+    || block.getAttribute('data-cta-label')
+    || getConfigRows(block)[6]?.textContent?.trim()
+    || labels.loadMore;
 
-  const items = source === 'manual' ? manualItems(block) : await autoItems(block, source);
+  const items = source === 'manual'
+    ? await manualItems(block, labels)
+    : await autoItems(block, source);
 
   const wrapper = document.createElement('div');
   wrapper.className = 'editorial-highlight-grid';
@@ -299,39 +384,8 @@ async function decorateDefault(block) {
   });
 
   wrapper.append(list, button);
-  block.replaceChildren(wrapper);
-}
-
-// ---------- home variant (manual list of article references) ----------
-
-// aem.live normalizes the published slug (lowercase, accents stripped, repeated
-// dashes collapsed) while the authored aem-content reference keeps the original
-// node name, so both sides must be canonicalized before comparing.
-function normalizePath(value) {
-  const publicPath = toPublicPagePath(`${value || ''}`.trim());
-  return publicPath
-    .replace(/\.html$/, '')
-    .replace(/\/+$/, '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/-+/g, '-');
-}
-
-function findArticle(articles, refPath) {
-  const target = normalizePath(refPath);
-  if (!target) return null;
-  return articles.find((article) => {
-    const candidate = normalizePath(article.path || article.url || article.href);
-    return candidate && (candidate === target
-      || candidate.endsWith(target) || target.endsWith(candidate));
-  }) || null;
-}
-
-function getRefPath(row) {
-  const link = row.querySelector('a[href]');
-  if (link) return link.getAttribute('href') || '';
-  return row.textContent?.trim() || '';
+  getRows(block).forEach((row) => { row.hidden = true; });
+  block.append(wrapper);
 }
 
 // Maps an indexed article to the shape expected by the shared ArticleCard helper.
@@ -399,7 +453,8 @@ function renderManualGrid(block, all, labels) {
 
   const items = [];
   getArticleRows(block).forEach((row) => {
-    const article = findArticle(all, getRefPath(row));
+    const refPath = getRefPath(row);
+    const article = findArticle(all, refPath);
     // Skip unresolved items on published pages, but keep an editable placeholder
     // in Universal Editor so a just-added item can still be configured.
     if (!article && !isEditor) return;
@@ -409,7 +464,11 @@ function renderManualGrid(block, all, labels) {
     moveInstrumentation(row, li);
 
     if (article) {
-      const card = createArticleCard(toCardData(article, labels), { headingTag: cardHeading });
+      const cardArticle = {
+        ...article,
+        resourcePath: article.resourcePath || (refPath.startsWith('/content/') ? refPath : ''),
+      };
+      const card = createArticleCard(toCardData(cardArticle, labels), { headingTag: cardHeading });
       enhanceCard(card);
       li.append(card);
     } else {
@@ -445,7 +504,8 @@ function renderManualGrid(block, all, labels) {
     rendered.append(moreButton);
   }
 
-  block.replaceChildren(rendered);
+  getRows(block).forEach((row) => { row.hidden = true; });
+  block.append(rendered);
 }
 
 async function decorateHome(block) {
@@ -457,19 +517,6 @@ async function decorateHome(block) {
 
 function sortButtonLabel(prefix, label) {
   return `${prefix} ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
-}
-
-function articleHasTag(article, tag) {
-  const target = tag.trim().toLowerCase();
-  if (!target) return false;
-
-  return (article.tags || []).some((value) => {
-    const normalized = `${value || ''}`.trim().toLowerCase();
-    if (!normalized) return false;
-    if (normalized === target) return true;
-    return normalized.split('/').pop().trim() === target
-      || normalized.split(':').pop().trim() === target;
-  });
 }
 
 function buildFeed(block, matched, pageSize, labels) {
@@ -589,7 +636,8 @@ function buildFeed(block, matched, pageSize, labels) {
   rendered.append(feed, moreButton);
 
   renderCards();
-  block.replaceChildren(rendered);
+  getRows(block).forEach((row) => { row.hidden = true; });
+  block.append(rendered);
 }
 
 async function decorateTag(block) {

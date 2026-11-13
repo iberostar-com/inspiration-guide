@@ -350,3 +350,310 @@ test('Author generic-index fallback fetches real article resources when localize
     `/content/inspiration-guide${base}/articles/related.html`,
   ]);
 });
+
+test('Highlight grid matches Author references to mapped article index paths', async () => {
+  const entry = 'blocks/editorial-highlight-grid/editorial-highlight-grid.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  await Promise.all(LOCALES.map(async (locale) => {
+    const grid = await load(entry, `${AUTHOR}/content/inspiration-guide/${locale}/inspiration-guide.html`, {
+      stubs: {
+        [resolve(ROOT, entry)]: `${source}\nexport { findArticle };`,
+        [resolve(ROOT, 'scripts/iberostar/media.js')]: 'export function createResponsiveImage() {}',
+        [resolve(ROOT, 'scripts/inspiration-data.js')]: 'export function articleMatchesCategory() {} export function getArticles() {} export function getPageCategoryPath() {}',
+        [resolve(ROOT, 'scripts/iberostar/article-card.js')]: 'export function createArticleCard() {}',
+        [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export function getTranslation() {}',
+        [resolve(ROOT, 'scripts/scripts.js')]: 'export function moveInstrumentation() {}',
+      },
+    });
+    const base = `/${locale}/inspiration-guide`;
+    const mapped = { path: `${base}/story`, title: 'Mapped article' };
+    const structural = { path: `${base}/articles/story`, title: 'Structural article' };
+    const authored = `/content/inspiration-guide${base}/articles/story.html`;
+
+    assert.equal(grid.findArticle([mapped], authored), mapped);
+    assert.equal(grid.findArticle([structural], `${base}/story`), structural);
+    assert.equal(grid.findArticle([mapped, structural], authored), structural);
+    assert.equal(grid.findArticle([mapped], `${base}/story`), mapped);
+    assert.equal(grid.findArticle([mapped], '/content/inspiration-guide/en-us/inspiration-guide/articles/other.html'), null);
+    assert.equal(grid.findArticle([mapped], ''), null);
+    if (locale !== 'en-us') {
+      assert.equal(grid.findArticle([mapped], '/en-us/inspiration-guide/articles/story'), null);
+    }
+  }));
+});
+
+test('Article identity preserves locale and prioritizes structural and mapped equivalence', async () => {
+  const links = await loadLinks(`${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide.html`);
+  const ref = '/content/inspiration-guide/es-es/inspiration-guide/articles/Artículo--ejemplo.html';
+  assert.equal(links.sameArticlePath(ref, '/es-es/inspiration-guide/articulo-ejemplo'), true);
+  assert.equal(links.sameArticlePath(ref, '/en-us/inspiration-guide/articulo-ejemplo'), false);
+  assert.equal(links.sameArticlePath(ref, '/es-es/inspiration-guide/category/articulo-ejemplo'), false);
+  assert.equal(links.sameArticlePath(ref, 'https://other.example/es-es/inspiration-guide/articulo-ejemplo'), false);
+  assert.equal(links.sameArticlePath('', ''), false);
+});
+
+test('Highlight automatic sources match namespaced tags and hierarchical categories in Author', async () => {
+  const entry = 'blocks/editorial-highlight-grid/editorial-highlight-grid.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const dataPath = resolve(ROOT, 'scripts/inspiration-data.js');
+  const grid = await load(entry, `${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide.html`, {
+    document: {
+      querySelector: (selector) => (selector === 'meta[name="article-tags"]'
+        ? { content: 'inspiration-guide:tags/mallorca' } : null),
+      createElement: () => ({ append() {} }),
+    },
+    stubs: {
+      [resolve(ROOT, entry)]: `${source}\nexport { autoItems, manualItems, readPageSize, renderPage };`,
+      [resolve(ROOT, 'scripts/iberostar/media.js')]: 'export function createResponsiveImage() {}',
+      [resolve(ROOT, 'scripts/iberostar/article-card.js')]: 'export function createArticleCard() {}',
+      [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export function getTranslation() {}',
+      [resolve(ROOT, 'scripts/scripts.js')]: 'export function moveInstrumentation() {}',
+      [dataPath]: `
+        export async function getArticles() { return [
+          { path: '/es-es/inspiration-guide/new', href: '/es-es/inspiration-guide/new', id: 'new', tags: ['inspiration-guide:tags/mallorca'], categoryPath: 'destinos/islas-baleares', publicationTimestamp: 2 },
+          { path: '/content/inspiration-guide/es-es/inspiration-guide/articles/old.html', id: 'old', tags: ['inspiration-guide:tags/mallorca'], categoryPath: 'destinos', publicationTimestamp: 1 },
+          { path: '/en-us/inspiration-guide/other', id: 'other', tags: ['inspiration-guide:tags/mallorca'], categoryPath: 'destinos', publicationTimestamp: 3 },
+          { path: '/es-es/inspiration-guide/unrelated', id: 'unrelated', tags: ['inspiration-guide:tags/culture'], categoryPath: 'gastronomia', publicationTimestamp: 4 }
+        ]; }
+        export function articleMatchesCategory(article, category) { return article.categoryPath === category || article.categoryPath.startsWith(category + '/'); }
+        export function getPageCategoryPath() { return 'destinos'; }
+      `,
+    },
+  });
+  const block = { children: [], querySelector: () => null, getAttribute: () => '' };
+  const byTag = await grid.autoItems(block, 'auto-tag');
+  const byCategory = await grid.autoItems(block, 'auto-category');
+  assert.deepEqual(Array.from(byTag, (article) => article.id), ['new', 'old']);
+  assert.deepEqual(Array.from(byCategory, (article) => article.id), ['new', 'old']);
+
+  const rows = ['default', 'title', 'h2', 'h3', 'auto-tag', '2'].map((text) => ({
+    textContent: text,
+    classList: { contains: () => false },
+    querySelector: () => null,
+  }));
+  assert.equal(grid.readPageSize({ ...block, children: rows }), 2);
+  const rendered = [];
+  const list = { append: (item) => rendered.push(item) };
+  const items = [{ title: 'First' }, { title: 'Second' }, { title: 'Third' }];
+  assert.equal(grid.renderPage(list, items, 2, 0), true);
+  assert.equal(rendered.length, 2);
+  assert.equal(grid.renderPage(list, items, 2, 1), false);
+  assert.equal(rendered.length, 3);
+
+  const referenceRow = {
+    children: [{}],
+    classList: { contains: () => false },
+    matches: () => true,
+    querySelector: () => ({ getAttribute: () => '/content/inspiration-guide/es-es/inspiration-guide/articles/new.html' }),
+  };
+  const manual = await grid.manualItems({
+    ...block,
+    children: [referenceRow],
+    closest: () => ({}),
+  }, { selectArticle: 'Select an article' });
+  assert.equal(manual[0].id, 'new');
+  assert.equal(manual[0].sourceRow, referenceRow);
+  referenceRow.querySelector = () => ({ getAttribute: () => '/es-es/inspiration-guide/missing' });
+  const unresolved = await grid.manualItems({
+    ...block,
+    children: [referenceRow],
+    closest: () => ({}),
+  }, { selectArticle: 'Select an article' });
+  assert.equal(unresolved[0].unresolved, true);
+});
+
+test('Editorial article grid and blog split list match authored and mapped paths', async () => {
+  const authorPage = `${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide/articles/current.html`;
+  const articleEntry = 'blocks/editorial-article-grid/editorial-article-grid.js';
+  const blogEntry = 'blocks/blog-split-list/blog-split-list.js';
+  const articleSource = await readFile(resolve(ROOT, articleEntry), 'utf8');
+  const blogSource = await readFile(resolve(ROOT, blogEntry), 'utf8');
+  const commonStubs = {
+    [resolve(ROOT, 'scripts/iberostar/media.js')]: 'export function createResponsiveImage() {}',
+    [resolve(ROOT, 'scripts/iberostar/tag-label.js')]: 'export function tagTitle(value) { return value; }',
+    [resolve(ROOT, 'scripts/iberostar/taxonomy.js')]: 'export function taxonomyTitle() {}',
+    [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export function getTranslation() {}',
+    [resolve(ROOT, 'scripts/scripts.js')]: 'export function moveInstrumentation() {}',
+  };
+  const articleGrid = await load(articleEntry, authorPage, {
+    stubs: {
+      ...commonStubs,
+      [resolve(ROOT, articleEntry)]: `${articleSource}\nexport { findArticleByRef, getAutoArticles, samePath };`,
+      [resolve(ROOT, 'scripts/inspiration-data.js')]: `
+        export function normalizeArticlePath(path) { return String(path || '').replace(/\\.html$/i, ''); }
+        export async function getArticles() { return [
+          { path: '/es-es/inspiration-guide/current', href: '/es-es/inspiration-guide/current', title: 'Current', tags: ['inspiration-guide:tags/mallorca'], categoryPath: 'inspiration-guide:categorias/destinos/islas-baleares', publicationTimestamp: 3 },
+          { path: '/es-es/inspiration-guide/related', href: '/es-es/inspiration-guide/related', title: 'Related', tags: ['inspiration-guide:tags/mallorca'], categoryPath: 'inspiration-guide:categorias/destinos/islas-baleares', publicationTimestamp: 2 },
+          { path: '/es-es/inspiration-guide/unrelated', href: '/es-es/inspiration-guide/unrelated', title: 'Unrelated', tags: ['inspiration-guide:tags/other'], categoryPath: 'inspiration-guide:categorias/gastronomia', publicationTimestamp: 1 }
+        ]; }
+      `,
+    },
+  });
+  const blog = await load(blogEntry, authorPage, {
+    stubs: { ...commonStubs, [resolve(ROOT, blogEntry)]: `${blogSource}\nexport { samePath };` },
+  });
+  const reference = '/content/inspiration-guide/es-es/inspiration-guide/articles/current.html';
+  const indexed = { path: '/es-es/inspiration-guide/current' };
+  assert.equal(articleGrid.findArticleByRef([indexed], reference), indexed);
+  assert.equal(articleGrid.samePath(indexed.path, reference), true);
+  assert.equal(blog.samePath(indexed.path, reference), true);
+  assert.equal(blog.samePath('/en-us/inspiration-guide/current', reference), false);
+  const byTag = await articleGrid.getAutoArticles('auto-tag');
+  const byCategory = await articleGrid.getAutoArticles('auto-category');
+  assert.deepEqual(Array.from(byTag, (article) => article.title), ['Related']);
+  assert.deepEqual(Array.from(byCategory, (article) => article.title), ['Related']);
+  assert.equal(byTag[0].href, '/content/inspiration-guide/es-es/inspiration-guide/articles/related.html');
+});
+
+test('Content references map article, category and tag paths for all configured locales', async () => {
+  await Promise.all(LOCALES.map(async (locale) => {
+    const links = await loadLinks(`https://www.iberostar.com/${locale}/inspiration-guide/`);
+    Object.entries(TYPES).forEach(([type, segment]) => {
+      const suffix = type === 'category' ? 'destinos/islas-baleares' : 'shared-slug';
+      const source = `/content/inspiration-guide/${locale}/inspiration-guide/${segment}/${suffix}.html?x=1#title`;
+      assert.equal(links.toPageHref(source), `/${locale}/inspiration-guide/${suffix}?x=1#title`);
+    });
+    assert.equal(
+      links.appendPageSegment(`/content/inspiration-guide/${locale}/inspiration-guide/tag.html`, 'mallorca', { pageType: 'tag' }),
+      `/${locale}/inspiration-guide/mallorca`,
+    );
+    assert.equal(
+      links.toPageHref(`/content/inspiration-guide/${locale}/inspiration-guide/other/slug.html`),
+      `/${locale}/inspiration-guide/other/slug`,
+    );
+  }));
+});
+
+test('Mapped taxonomy context requires a matching page type and preserves nested paths', async () => {
+  await Promise.all(LOCALES.map(async (locale) => {
+    const path = `/${locale}/inspiration-guide/destinos/islas-baleares`;
+    const categoryDoc = {
+      querySelector: (selector) => (selector === 'meta[name="page-type"]' ? { content: 'category' } : null),
+    };
+    const links = await loadLinks(`https://www.iberostar.com${path}`, { document: categoryDoc });
+    const data = await load('scripts/inspiration-data.js', `https://www.iberostar.com${path}`, { document: categoryDoc });
+    assert.equal(links.getTypedPageSuffix('category'), 'destinos/islas-baleares');
+    assert.equal(data.getPageCategoryPath(), 'destinos/islas-baleares');
+    assert.equal(links.getTypedPageSuffix('tag'), '');
+    const untyped = await loadLinks(`https://www.iberostar.com${path}`);
+    assert.equal(untyped.getTypedPageSuffix('category'), '');
+    const author = await loadLinks(`${AUTHOR}/content/inspiration-guide/${locale}/inspiration-guide/tag/mallorca.html`);
+    assert.equal(author.getTypedPageSuffix('tag'), 'mallorca');
+  }));
+});
+
+test('Blog automatic tag filters mapped tag pages using metadata or typed URL', async () => {
+  const entry = 'blocks/blog-split-list/blog-split-list.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const articles = [
+    { title: 'Mallorca', tags: ['inspiration-guide:tags/mallorca'] },
+    { title: 'Other', tags: ['inspiration-guide:tags/other'] },
+  ];
+  await Promise.all(['inspiration-guide:tags/mallorca', ''].map(async (tag) => {
+    const blog = await load(entry, 'https://www.iberostar.com/es-es/inspiration-guide/mallorca', {
+      document: {
+        querySelector: (selector) => ({
+          'meta[name="page-type"]': { content: 'tag' },
+          'meta[name="article-tags"]': { content: tag },
+        }[selector] || null),
+      },
+      stubs: { [resolve(ROOT, entry)]: `${source}\nexport { filterArticles };` },
+    });
+    const block = {
+      children: [], querySelector: () => null, querySelectorAll: () => [], getAttribute: () => null,
+    };
+    assert.deepEqual(Array.from(blog.filterArticles(articles, block, 'auto-tag'), (item) => item.title), ['Mallorca']);
+  }));
+});
+
+test('Blog automatic sources do not feature an unrelated article when no match exists', async () => {
+  const entry = 'blocks/blog-split-list/blog-split-list.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const blog = await load(entry, 'https://www.iberostar.com/es-es/inspiration-guide/mallorca', {
+    document: {
+      querySelector: (selector) => (selector === 'meta[name="page-type"]' ? { content: 'tag' } : null),
+    },
+    stubs: {
+      [resolve(ROOT, entry)]: `${source}\nexport { getAutoItems };`,
+      [resolve(ROOT, 'scripts/inspiration-data.js')]: `
+        export async function getArticles() { return [
+          { path: '/es-es/inspiration-guide/other', href: '/es-es/inspiration-guide/other',
+            id: 'other', title: 'Other', tags: ['inspiration-guide:tags/other'] }
+        ]; }
+        export function getPageCategoryPath() { return ''; }
+        export function articleMatchesCategory() { return false; }
+      `,
+    },
+  });
+  const block = {
+    children: [], querySelector: () => null, querySelectorAll: () => [], getAttribute: () => null,
+  };
+  assert.equal((await blog.getAutoItems(block, 'auto-tag', 4)).length, 0);
+});
+
+test('Analytics groups mapped taxonomies using metadata or typed nested paths', async () => {
+  const entry = 'scripts/iberostar/analytics.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const cases = [
+    {
+      path: 'mallorca',
+      type: 'tag',
+      meta: 'inspiration-guide:tags/mallorca',
+      pageType: 'mallorca',
+      category: 'other',
+    },
+    {
+      path: 'destinos/islas-baleares',
+      type: 'category',
+      meta: 'inspiration-guide:categorías/destinos/islas-baleares',
+      pageType: 'destinations',
+      category: 'islas-baleares',
+    },
+  ];
+  await Promise.all(cases.flatMap((item) => [true, false].map(async (withMeta) => {
+    const document = {
+      title: 'Page',
+      querySelector: (selector) => {
+        if (selector === 'meta[name="page-type"]') return { content: item.type };
+        if (withMeta && selector === `meta[name="article-${item.type === 'tag' ? 'tags' : 'category'}"]`) {
+          return { content: item.meta };
+        }
+        return null;
+      },
+    };
+    const analytics = await load(entry, `https://www.iberostar.com/es-es/inspiration-guide/${item.path}`, {
+      document,
+      stubs: { [resolve(ROOT, entry)]: `${source}\nexport { getContentGroup };` },
+    });
+    const group = analytics.getContentGroup();
+    assert.equal(group.pageType, item.pageType);
+    assert.equal(group.pageCategory, item.category);
+  })));
+});
+
+test('Article grid does not mistake a mapped taxonomy landing for an article with the same slug', async () => {
+  const entry = 'blocks/editorial-article-grid/editorial-article-grid.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const grid = await load(entry, 'https://www.iberostar.com/es-es/inspiration-guide/mallorca', {
+    document: {
+      querySelector: (selector) => (selector === 'meta[name="page-type"]' ? { content: 'tag' } : null),
+    },
+    stubs: {
+      [resolve(ROOT, entry)]: `${source}\nexport { getAutoArticles };`,
+      [resolve(ROOT, 'scripts/iberostar/media.js')]: 'export function createResponsiveImage() {}',
+      [resolve(ROOT, 'scripts/iberostar/tag-label.js')]: 'export function tagTitle(value) { return value; }',
+      [resolve(ROOT, 'scripts/iberostar/taxonomy.js')]: 'export function taxonomyTitle() {}',
+      [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export function getTranslation() {}',
+      [resolve(ROOT, 'scripts/scripts.js')]: 'export function moveInstrumentation() {}',
+      [resolve(ROOT, 'scripts/inspiration-data.js')]: `
+        export function normalizeArticlePath(path) { return path; }
+        export async function getArticles() { return [
+          { path: '/es-es/inspiration-guide/mallorca', title: 'Same slug', tags: ['inspiration-guide:tags/mallorca'] },
+          { path: '/es-es/inspiration-guide/other', title: 'Other', tags: ['inspiration-guide:tags/other'] }
+        ]; }
+      `,
+    },
+  });
+  const articles = await grid.getAutoArticles('auto-tag');
+  assert.deepEqual(Array.from(articles, (item) => item.title), ['Same slug']);
+});

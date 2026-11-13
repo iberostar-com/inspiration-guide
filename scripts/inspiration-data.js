@@ -1,6 +1,6 @@
 import { tagTitle } from './iberostar/tag-label.js';
 import { taxonomyTitle } from './iberostar/taxonomy.js';
-import { toPageHref } from './iberostar/page-links.js';
+import { getTypedPageSuffix, toPageHref } from './iberostar/page-links.js';
 
 const MOCK_ARTICLES = [
   {
@@ -365,8 +365,7 @@ function getMetaContent(name) {
 
 /**
  * Resolves the category context of the current page: the `article-category`
- * page metadata first, then the URL segments after `/category/` (all of them,
- * so nested subcategory pages like `/category/destinos/mallorca` are supported).
+ * page metadata first, then a typed page URL, including nested subcategories.
  */
 export function getPageCategoryPath() {
   const fromMeta = normalizeCategoryPath(
@@ -375,13 +374,9 @@ export function getPageCategoryPath() {
   );
   if (fromMeta) return fromMeta;
 
-  const segments = window.location.pathname.split('/').filter(Boolean);
-  const idx = segments.indexOf('category');
-  if (idx < 0) return '';
-
-  const rest = segments
-    .slice(idx + 1)
-    .map((segment) => decodeURIComponent(segment).replace(/\.html?$/i, ''))
+  const rest = getTypedPageSuffix('category')
+    .split('/')
+    .filter(Boolean)
     .join('/');
   return normalizeCategoryPath(rest);
 }
