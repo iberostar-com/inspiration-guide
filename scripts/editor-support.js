@@ -8,6 +8,7 @@ import {
 } from './aem.js';
 import { decorateRichtext } from './editor-support-rte.js';
 import { decoratePageLinks } from './iberostar/page-links.js';
+import { upgradeDamImages } from './iberostar/media.js';
 // eslint-disable-next-line import/no-cycle
 import { decorateButtons } from './scripts.js';
 
@@ -46,6 +47,7 @@ async function applyChanges(event) {
           decorateBlock(newBlock);
           await loadBlock(newBlock);
           decoratePageLinks(newBlock);
+          upgradeDamImages(newBlock);
           existingBlock.remove();
           return true;
         }
@@ -64,6 +66,7 @@ async function applyChanges(event) {
         decorateBlocks(parentEl);
         await loadSections(parentEl);
         decoratePageLinks(element);
+        upgradeDamImages(element);
         elementParent.remove();
         return true;
       }

@@ -19,6 +19,11 @@ const DEFAULT_CONFIG = {
     damRoot: '/content/dam',
     stripExtension: true,
     assetHost: 'https://publish-p179213-e1886364.adobeaemcloud.com',
+    // On AEM author, /content/dam images are swapped for their Dynamic Media
+    // OpenAPI (urn:aaid) URL when the asset is approved. Independent of
+    // "enabled", which drives the classic IS/Image URL building.
+    resolveDamAssets: true,
+    outputFormat: 'avif',
   },
   hotels: {
     graphqlHost: 'https://publish-p179213-e1886364.adobeaemcloud.com',
@@ -45,6 +50,24 @@ const DEFAULT_CONFIG = {
 };
 
 const CLOUD_ENVIRONMENT_OVERRIDES = [
+  {
+    key: 'prod',
+    pattern: /-e1886188\./i,
+    overrides: {
+      hotels: {
+        graphqlHost: 'https://publish-p179213-e1886188.adobeaemcloud.com',
+        publicHost: 'https://aem-grspro.iberostar.com',
+      },
+      // currency: el endpoint de stage ya es el de DEFAULT_CONFIG; no se
+      // repite aqui para que el fixture local (ENVIRONMENT_CONFIG.local)
+      // no quede pisado por el override cloud por defecto.
+      dynamicMedia: {
+        enabled: false,
+        assetHost: 'https://publish-p179213-e1886188.adobeaemcloud.com',
+        imageServer: 'https://delivery-p179213-e1886188.adobeaemcloud.com',
+      },
+    },
+  },
   {
     key: 'stage',
     pattern: /-e1886364\./i,

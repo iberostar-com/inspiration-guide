@@ -1,13 +1,22 @@
 import { createOptimizedPicture } from '../aem.js';
 import DYNAMIC_MEDIA_CONFIG from './dynamic-media-config.js';
 import {
+  buildDynamicMediaImageUrl,
   createDynamicMediaPicture as createOpenApiPicture,
   isDynamicMediaOpenApiUrl,
 } from './dynamic-media.js';
+import {
+  getDamAssetPath as getDamImagePath,
+  getDamResolverConfig,
+  getResolvedDynamicMediaUrl,
+  resolveDynamicMediaUrl,
+} from './dam-dynamic-media.js';
 import getEnvironmentConfig from './environment-config.js';
 import getImagePreset from './image-presets.js';
 
 const DEFAULT_BREAKPOINTS = [{ width: '750' }];
+// Max wait for the DAM -> Dynamic Media lookup before showing the DAM rendition.
+const DAM_RESOLUTION_TIMEOUT = 1500;
 const DAM_EXTENSION_REGEXP = /\.[a-z0-9]+$/i;
 const DAM_PATH_PREFIX = '/content/dam/';
 const DYNAMIC_MEDIA_PATH_SEGMENT = '/is/image/';
@@ -309,6 +318,124 @@ function createDynamicMediaPicture(src, alt, options, preset, config) {
   return createDynamicMediaPictureFromValidUrl(dynamicMediaUrl, alt, options, preset);
 }
 
+function bindDamImageErrors(picture, image, fallbackSrc) {
+  if (image.dataset.damErrorBound === 'true') return;
+  image.dataset.damErrorBound = 'true';
+
+  image.addEventListener('error', () => {
+    if (picture.dataset.damDynamicMedia === 'resolved' && fallbackSrc) {
+      picture.dataset.damDynamicMedia = 'fallback';
+      picture.querySelectorAll('source').forEach((source) => source.remove());
+      image.removeAttribute('srcset');
+      image.src = fallbackSrc;
+      return;
+    }
+    if (picture.dataset.damDynamicMedia === 'pending') return;
+    notifyImageUnavailable(image);
+  });
+}
+
+function applyDynamicMediaToPicture(picture, image, url, options = {}) {
+  const dynamicMediaPicture = createOpenApiPicture({
+    url,
+    alt: image.alt,
+    eager: options.eager,
+    preset: options.preset,
+  });
+  const dynamicMediaImage = dynamicMediaPicture.querySelector('img');
+  if (!dynamicMediaImage) return;
+
+  picture.querySelectorAll('source').forEach((source) => source.remove());
+  dynamicMediaPicture.querySelectorAll('source').forEach((source) => {
+    picture.insertBefore(source, image);
+  });
+  picture.dataset.damDynamicMedia = 'resolved';
+  image.removeAttribute('srcset');
+  image.src = dynamicMediaImage.src;
+}
+
+function createDamPicture(damPath, fallbackSrc, alt, options) {
+  const picture = document.createElement('picture');
+  const image = document.createElement('img');
+  image.alt = alt;
+  image.loading = options.eager ? 'eager' : 'lazy';
+  image.decoding = 'async';
+  if (options.fetchpriority) image.setAttribute('fetchpriority', options.fetchpriority);
+  picture.append(image);
+  bindDamImageErrors(picture, image, fallbackSrc);
+
+  const cachedUrl = getResolvedDynamicMediaUrl(damPath);
+  if (cachedUrl) {
+    applyDynamicMediaToPicture(picture, image, cachedUrl, options);
+    return picture;
+  }
+
+  picture.dataset.damDynamicMedia = 'pending';
+  const showFallback = () => {
+    if (picture.dataset.damDynamicMedia !== 'pending') return;
+    picture.dataset.damDynamicMedia = 'fallback';
+    image.src = fallbackSrc;
+  };
+  const timer = setTimeout(showFallback, DAM_RESOLUTION_TIMEOUT);
+
+  resolveDynamicMediaUrl(damPath).then((url) => {
+    clearTimeout(timer);
+    if (url) {
+      applyDynamicMediaToPicture(picture, image, url, options);
+    } else {
+      showFallback();
+    }
+  });
+
+  return picture;
+}
+
+/**
+ * Upgrades already rendered <img> elements that still point to /content/dam
+ * (cloned authored pictures, rich text, default content) to Dynamic Media.
+ * Images created through createResponsiveImage are handled there.
+ * @param {Element} root
+ * @param {string} preset image preset used for the generated <source> set
+ */
+export function upgradeDamImages(root, preset = 'default') {
+  if (!root?.querySelectorAll || !getDamResolverConfig().enabled) return;
+
+  root.querySelectorAll('img').forEach((image) => {
+    if (image.closest('[data-dam-dynamic-media], [aria-hidden="true"]')) return;
+
+    const originalSrc = image.getAttribute('src') || '';
+    const damPath = getDamImagePath(originalSrc);
+    if (!damPath) return;
+
+    const parentPicture = image.parentElement?.tagName === 'PICTURE' ? image.parentElement : null;
+    const container = parentPicture || image;
+    container.dataset.damDynamicMedia = 'pending';
+
+    resolveDynamicMediaUrl(damPath).then((url) => {
+      if (!url) {
+        container.dataset.damDynamicMedia = 'fallback';
+        return;
+      }
+
+      if (parentPicture) {
+        bindDamImageErrors(parentPicture, image, originalSrc);
+        applyDynamicMediaToPicture(parentPicture, image, url, {
+          preset,
+          eager: image.loading === 'eager',
+        });
+        return;
+      }
+
+      const renditions = getImagePreset(preset).renditions || [];
+      const defaultRendition = renditions.find((rendition) => !rendition.media) || {};
+      bindDamImageErrors(image, image, originalSrc);
+      image.dataset.damDynamicMedia = 'resolved';
+      image.removeAttribute('srcset');
+      image.src = buildDynamicMediaImageUrl(url, defaultRendition);
+    });
+  });
+}
+
 export function createResponsiveImage(src, alt, eagerOrOptions, breakpoints) {
   const normalizedSrc = normalizeSource(src);
   const imageAlt = alt || '';
@@ -333,6 +460,16 @@ export function createResponsiveImage(src, alt, eagerOrOptions, breakpoints) {
       preset: options.preset,
       fetchpriority: options.fetchpriority,
     });
+  }
+
+  const damPath = isDynamicMediaImage(normalizedSrc) ? '' : getDamImagePath(normalizedSrc);
+  if (damPath && getDamResolverConfig().enabled) {
+    return createDamPicture(
+      damPath,
+      resolveDamAssetUrl(normalizedSrc, dynamicMediaConfig),
+      imageAlt,
+      options,
+    );
   }
 
   if (dynamicMediaConfig.enabled) {
