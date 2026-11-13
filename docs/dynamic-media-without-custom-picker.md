@@ -66,24 +66,3 @@ is reactivated later once Extension Manager connectivity is resolved:
 
 They are currently unused by any model. Remove them only when the team confirms the Custom Asset Picker will
 not be revisited.
-
-## Resolución automática `/content/dam` → Dynamic Media (solo author)
-
-Si un componente recibe una imagen `/content/dam/...` (raster, no SVG), en
-author (Universal Editor) el front comprueba si tiene equivalente en Dynamic
-Media con OpenAPI con las mismas reglas que `migrate_articles_dm.py`
-(`DynamicMediaResolver`): `{asset}.json` → `jcr:uuid` y
-`{asset}/jcr:content/metadata.json` → `dam:status = approved`. Si resuelve,
-renderiza un `<picture>` con los `<source media>` del preset apuntando a
-`https://delivery-…/adobe/assets/urn:aaid:aem:{uuid}/as/{nombre}.avif`; si no,
-mantiene la imagen DAM.
-
-- Código: `scripts/iberostar/dam-dynamic-media.js` y `scripts/iberostar/media.js`
-  (`createResponsiveImage` y `upgradeDamImages`, que se ejecuta tras cargar
-  secciones, header, footer y en cada redecoración de Universal Editor).
-- Preview/live: publish no expone esos JSON, así que no se resuelve nada y las
-  rutas DAM se sirven desde publish. Para que live use Dynamic Media, el
-  contenido debe guardar la URL `delivery-…` (selector de assets de UE con el
-  repositorio Dynamic Media, o los scripts de migración para contenido antiguo).
-- Desactivar: `dynamicMedia.resolveDamAssets: false` en `environment-config.js`.
-- Tests: `npm run test:dam-dynamic-media`.

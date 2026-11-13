@@ -12,7 +12,6 @@ import {
 } from './aem.js';
 import { decorateRichtext } from './editor-support-rte.js';
 import { decoratePageLinks } from './iberostar/page-links.js';
-import { upgradeDamImages } from './iberostar/media.js';
 import decorateHreflang from './iberostar/hreflang.js';
 import { getContentLocale } from './iberostar/date-format.js';
 
@@ -304,7 +303,6 @@ async function loadEager(doc) {
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
     decoratePageLinks(main);
-    upgradeDamImages(main.querySelector('.section'));
   }
 
   try {
@@ -329,16 +327,12 @@ async function loadLazy(doc) {
 
   if (!isFragmentPage) {
     const header = doc.querySelector('header');
-    loadHeader(header).then(() => {
-      decoratePageLinks(header);
-      upgradeDamImages(header);
-    });
+    loadHeader(header).then(() => decoratePageLinks(header));
   }
 
   const main = doc.querySelector('main');
   await loadSections(main);
   decoratePageLinks(main);
-  upgradeDamImages(main);
   initArticleSidebarAlignment(main);
 
   const { hash } = window.location;
@@ -347,10 +341,7 @@ async function loadLazy(doc) {
 
   if (!isFragmentPage) {
     const footer = doc.querySelector('footer');
-    loadFooter(footer).then(() => {
-      decoratePageLinks(footer);
-      upgradeDamImages(footer);
-    });
+    loadFooter(footer).then(() => decoratePageLinks(footer));
   }
 
   if (!isFragmentPage) decorateHreflang();

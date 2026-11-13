@@ -19,11 +19,6 @@ const DEFAULT_CONFIG = {
     damRoot: '/content/dam',
     stripExtension: true,
     assetHost: 'https://publish-p179213-e1886364.adobeaemcloud.com',
-    // On AEM author, /content/dam images are swapped for their Dynamic Media
-    // OpenAPI (urn:aaid) URL when the asset is approved. Independent of
-    // "enabled", which drives the classic IS/Image URL building.
-    resolveDamAssets: true,
-    outputFormat: 'avif',
   },
   hotels: {
     graphqlHost: 'https://publish-p179213-e1886364.adobeaemcloud.com',
