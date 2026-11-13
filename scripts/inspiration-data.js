@@ -1,6 +1,6 @@
 import { tagTitle } from './iberostar/tag-label.js';
 import { taxonomyTitle } from './iberostar/taxonomy.js';
-import { toPageHref } from './iberostar/page-links.js';
+import { getTypedPageSuffix, toPageHref } from './iberostar/page-links.js';
 
 const MOCK_ARTICLES = [
   {
@@ -365,8 +365,7 @@ function getMetaContent(name) {
 
 /**
  * Resolves the category context of the current page: the `article-category`
- * page metadata first, then the URL segments after `/category/` (all of them,
- * so nested subcategory pages like `/category/destinos/mallorca` are supported).
+ * page metadata first, then a typed page URL, including nested subcategories.
  */
 export function getPageCategoryPath() {
   const fromMeta = normalizeCategoryPath(
@@ -375,13 +374,9 @@ export function getPageCategoryPath() {
   );
   if (fromMeta) return fromMeta;
 
-  const segments = window.location.pathname.split('/').filter(Boolean);
-  const idx = segments.indexOf('category');
-  if (idx < 0) return '';
-
-  const rest = segments
-    .slice(idx + 1)
-    .map((segment) => decodeURIComponent(segment).replace(/\.html?$/i, ''))
+  const rest = getTypedPageSuffix('category')
+    .split('/')
+    .filter(Boolean)
     .join('/');
   return normalizeCategoryPath(rest);
 }
@@ -744,6 +739,7 @@ async function fetchArticleMetadata(path) {
   return {
     path: articlePath,
     url: articlePath,
+    pageType: getMetaFromDocument(doc, 'page-type'),
     title:
       doc.querySelector('h1')?.textContent?.trim()
       || getMetaFromDocument(doc, 'jcr:title')
@@ -930,6 +926,38 @@ async function withCategoryTitles(articles) {
     const title = await taxonomyTitle(reference);
     return title ? { ...article, category: title } : article;
   }));
+}
+
+// Selected pages can exist in Author before they are present in the published index.
+export async function getAuthorArticleByReference(reference) {
+  if (!isAuthorContext() || !reference) return null;
+
+  const resolved = toPageHref(reference, { pageType: 'article' });
+  let url;
+  try {
+    url = new URL(resolved, window.location.origin);
+  } catch (error) {
+    console.warn('[inspiration-data] Invalid article reference', reference, error); // eslint-disable-line no-console
+    return null;
+  }
+  if (url.origin !== window.location.origin
+    || !/^\/content\/[^/]+\/[a-z]{2}-[a-z]{2}\/inspiration-guide\/articles\/.+/i.test(url.pathname)) {
+    console.warn('[inspiration-data] Unsupported article reference', reference); // eslint-disable-line no-console
+    return null;
+  }
+
+  try {
+    const metadata = await fetchArticleMetadata(url.pathname);
+    if (metadata.pageType.toLowerCase() !== 'article') {
+      throw new Error(`Not an article page: ${url.pathname}`);
+    }
+    const article = normalizeArticle({ ...metadata, resourcePath: url.pathname }, 0);
+    if (!isCompleteArticle(article)) throw new Error(`Incomplete or hidden article: ${url.pathname}`);
+    return (await withCategoryTitles([article]))[0];
+  } catch (error) {
+    console.warn('[inspiration-data] Unable to resolve article reference', reference, error); // eslint-disable-line no-console
+    return null;
+  }
 }
 
 let articlesPromise = null;

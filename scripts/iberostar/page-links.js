@@ -6,6 +6,7 @@ const AUTHOR_PAGE_SEGMENTS = {
   category: 'category',
   tag: 'tag',
 };
+const MAPPED_CONTENT_PATH = /^\/(es-es|de-de|pt-br|en-us|en-gb|fr-fr)\/inspiration-guide\/(?:articles|category|tag)\//i;
 
 function getAemContentRoot() {
   const pathMatch = window.location.pathname.match(/^\/content\/[^/]+/);
@@ -58,6 +59,56 @@ export function toPublicPagePath(value) {
   return `${pathname.replace(/\.html$/, '')}${url.search}${url.hash}`;
 }
 
+export function getTypedPageSuffix(pageType) {
+  const segment = AUTHOR_PAGE_SEGMENTS[pageType];
+  if (!segment) return '';
+  const pathname = window.location.pathname
+    .replace(/^\/content\/[^/]+(?=\/)/, '')
+    .replace(/\.html$/i, '')
+    .replace(/\/+$/, '');
+  const match = pathname.match(/^\/[a-z]{2}-[a-z]{2}\/inspiration-guide\/(.+)$/i);
+  if (!match) return '';
+  let suffix;
+  try {
+    suffix = decodeURI(match[1]);
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    // eslint-disable-next-line no-console
+    console.warn('[page-links] Invalid page path encoding', pathname);
+    return '';
+  }
+  const type = document.querySelector('meta[name="page-type"]')?.content?.trim().toLowerCase();
+  if (type && type !== pageType) return '';
+  if (suffix.toLowerCase().startsWith(`${segment}/`)) return suffix.slice(segment.length + 1);
+  return type === pageType ? suffix : '';
+}
+
+export function sameArticlePath(left, right) {
+  const identity = (value) => {
+    const rawPath = toPublicPagePath(value).split(/[?#]/, 1)[0];
+    let decodedPath;
+    try {
+      decodedPath = decodeURI(rawPath);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      // eslint-disable-next-line no-console
+      console.warn('[page-links] Invalid article path encoding', rawPath);
+      return '';
+    }
+    const path = decodedPath
+      .replace(/\.html$/i, '')
+      .replace(/\/+$/, '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^(\/[a-z]{2}-[a-z]{2}\/inspiration-guide)\/articles\//, '$1/');
+    return /^\/[a-z]{2}-[a-z]{2}\/inspiration-guide\/.+/.test(path) ? path : '';
+  };
+  const leftPath = identity(left);
+  return Boolean(leftPath && leftPath === identity(right));
+}
+
 export function toPageHref(value, { pageType = '', resourcePath = '' } = {}) {
   const url = parsePageUrl(value);
 
@@ -86,7 +137,11 @@ export function toPageHref(value, { pageType = '', resourcePath = '' } = {}) {
     }
   }
 
-  return toPublicPagePath(value);
+  const publicPath = toPublicPagePath(value);
+  if (!isAuthorEnvironment() && url?.pathname.startsWith(`${getAemContentRoot()}/`)) {
+    return publicPath.replace(MAPPED_CONTENT_PATH, '/$1/inspiration-guide/');
+  }
+  return publicPath;
 }
 
 export function appendPageSegment(parentPage, segment, options) {

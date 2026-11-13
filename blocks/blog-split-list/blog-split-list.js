@@ -9,6 +9,8 @@ import {
   getPageCategoryPath,
 } from '../../scripts/inspiration-data.js';
 import {
+  getTypedPageSuffix,
+  sameArticlePath,
   toPageHref,
   toPublicPagePath as toPublicContentPath,
 } from '../../scripts/iberostar/page-links.js';
@@ -343,7 +345,8 @@ function samePath(a, b) {
   if (!left || !right) return false;
   if (left === right) return true;
 
-  return (left.includes('/') && right.endsWith(`/${left}`))
+  return sameArticlePath(a, b)
+    || (left.includes('/') && right.endsWith(`/${left}`))
     || (right.includes('/') && left.endsWith(`/${right}`));
 }
 
@@ -375,12 +378,6 @@ function formatDate(value) {
     locale: getCurrentLocale(),
     dateStyle: 'long',
   });
-}
-
-function getCurrentPathSegment(kind) {
-  const segments = window.location.pathname.split('/').filter(Boolean);
-  const idx = segments.indexOf(kind);
-  return idx > -1 ? segments[idx + 1] || '' : '';
 }
 
 function getManualRows(block) {
@@ -506,17 +503,23 @@ function fromManualRows(block) {
 }
 
 // Category pages emit `page-type=category` metadata; nested subcategory pages
-// may miss the category metadata, so the `/category/` URL segment is the fallback.
+// may miss the category metadata, so a typed URL path is the fallback.
 function isCategoryPageContext() {
   const pageType = document.querySelector('meta[name="page-type"]')?.content?.trim().toLowerCase() || '';
-  return pageType === 'category' || !!getCurrentPathSegment('category');
+  return pageType === 'category' || !!getTypedPageSuffix('category');
 }
 
 function filterArticles(articles, block, mode) {
   const configuredCategory = getTextValue(block, 'filterCategory', '');
   const configuredTags = getConfiguredTags(block);
   const configuredTagKeys = buildTagKeySet(configuredTags);
-  const contextTag = normalizeSlug(getCurrentPathSegment('tag'));
+  const pageTags = (document.querySelector('meta[name="page-type"]')?.content?.trim().toLowerCase() === 'tag')
+    ? normalizeList(document.querySelector('meta[name="article-tags"]')?.content || '')
+    : [];
+  const contextTag = getTypedPageSuffix('tag');
+  const contextTags = pageTags.length ? pageTags : [contextTag].filter(Boolean);
+  const targetTags = configuredTags.length ? configuredTags : contextTags;
+  const targetTagKeys = buildTagKeySet(targetTags);
 
   // Hierarchical target: on parent category pages the page context resolves to the
   // full category path, so articles of any child subcategory also match. Auto-filter
@@ -544,8 +547,6 @@ function filterArticles(articles, block, mode) {
     }
 
     if (mode === 'auto-tag') {
-      const targetTags = configuredTags.length ? configuredTags : [contextTag].filter(Boolean);
-      const targetTagKeys = buildTagKeySet(targetTags);
       return !targetTags.length
         || [...targetTagKeys].some((tag) => articleTagKeys.has(tag));
     }
@@ -587,7 +588,7 @@ async function getAutoItems(block, mode, maxItems) {
     samePath(toPublicContentPath(article.href), featuredPath)
     || samePath(toPublicContentPath(article.path), featuredPath)
     || article.id === featuredPath
-  )) || filtered[0] || sortedArticles[0];
+  )) || filtered[0];
 
   if (!featured) return [];
 

@@ -2,7 +2,7 @@
 
 ## AEM Content Structure
 
-Recommended public path structure for the microsite:
+Illustrative author-side content structure for the microsite:
 
 ```text
 /inspiration-guide/
@@ -18,12 +18,17 @@ Recommended public path structure for the microsite:
     /wellness
     /gastronomy
     /sustainability
-  /article/
+  /articles/
     /best-beaches-in-mallorca
     /family-hotels-in-riviera-maya
 ```
 
-If the project is mapped from AEM Author, the author-side source pages should resolve to these public paths through the normal EDS authoring path mapping.
+Stage and production map the `articles`, `category`, and `tag` folders out of
+the public URL for each configured locale. For example, the Author category
+`/content/inspiration-guide/es-es/inspiration-guide/category/destinos/islas-baleares.html`
+is published as `/es-es/inspiration-guide/destinos/islas-baleares`. Article and
+tag pages follow the same mapping. As the resulting paths can collide, retain
+the correct `page-type` metadata and do not infer a type from a flattened slug.
 
 ## Required EDS Pages / Fragments
 
@@ -39,11 +44,11 @@ If the project is mapped from AEM Author, the author-side source pages should re
   - excluded from `/query-index.json` (and the sitemap) in `helix-query.yaml`
 - `/inspiration-guide/home`
   - Home page
-- `/inspiration-guide/category/{slug}`
-  - Category landing pages
-- `/inspiration-guide/tag/{slug}`
+- `/{locale}/inspiration-guide/{category-path}`
+  - Category landing pages, including nested categories
+- `/{locale}/inspiration-guide/{tag-slug}`
   - Tag landing pages
-- `/inspiration-guide/article/{slug}`
+- `/{locale}/inspiration-guide/{article-slug}`
   - Article detail pages
 
 ## Required Page Metadata
@@ -63,6 +68,26 @@ Each microsite page should expose these metadata values:
   - optional page-level data endpoint override
 
 These fields are now available in [`models/_page.json`](/Users/josuerodriguez/aem/projects/p84-grscms-eds-inspiration-guide/models/_page.json).
+
+## Editorial Highlight Grid
+
+- The Home variant displays manually selected Article Page references.
+- The Default variant supports manual references, Auto by Tag, and Auto by Category.
+  Auto by Tag uses the page's `article-tags` metadata or the tag in the page URL;
+  without a tag context it displays all articles in the current locale. Auto by
+  Category uses the block's Filter Category or the current page category, including
+  articles in subcategories.
+- Tag and Category variants use their respective page context when no manual
+  articles are supplied. Page Size controls the initial number of articles and
+  the number added by each load-more action.
+- Article data comes from the locale's articles index. In Author, selected
+  references use AEM content paths; the grid matches them to mapped index paths.
+  In Author, a selected article missing from the index is resolved directly
+  from its article page; published listings still depend on the index.
+- Tag and category context for mapped pages comes from page metadata, or from the
+  mapped URL when `page-type` identifies the page. Blog Split List, Editorial
+  Article Grid and content grouping use this context as well. Without a type or
+  taxonomy metadata, a flattened URL is not sufficient to identify the page.
 
 ## Header Fragment Authoring Shape
 

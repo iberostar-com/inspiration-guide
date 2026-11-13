@@ -3,7 +3,7 @@ import { tagTitle } from '../../scripts/iberostar/tag-label.js';
 import { taxonomyTitle } from '../../scripts/iberostar/taxonomy.js';
 import { getTranslation } from '../../scripts/iberostar/i18n.js';
 import { getArticles, normalizeArticlePath } from '../../scripts/inspiration-data.js';
-import { toPageHref } from '../../scripts/iberostar/page-links.js';
+import { getTypedPageSuffix, sameArticlePath, toPageHref } from '../../scripts/iberostar/page-links.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 const MAX_ITEMS = 3;
@@ -126,7 +126,7 @@ function normalizePath(path) {
 }
 
 function samePath(left, right) {
-  return normalizePath(left) === normalizePath(right);
+  return normalizePath(left) === normalizePath(right) || sameArticlePath(left, right);
 }
 
 function sanitizeHeadingTag(value, fallback) {
@@ -340,9 +340,10 @@ function getCurrentTags(currentArticle) {
   const indexedTags = getArticleTags(currentArticle);
   if (indexedTags.length) return indexedTags;
 
-  return splitList(getMetaContent('article-tags'))
+  const tags = splitList(getMetaContent('article-tags'))
     .map(normalizeStr)
     .filter(Boolean);
+  return tags.length ? tags : [normalizeStr(getTypedPageSuffix('tag'))].filter(Boolean);
 }
 
 function getCurrentCategoryTree(currentArticle) {
@@ -356,7 +357,7 @@ function getCurrentCategoryTree(currentArticle) {
     .filter(Boolean);
   if (fromMetaPath.length) return fromMetaPath;
 
-  return toCategoryTree(getMetaContent('article-category'))
+  return toCategoryTree(getMetaContent('article-category') || getTypedPageSuffix('category'))
     .map(normalizeStr)
     .filter(Boolean);
 }
@@ -365,7 +366,8 @@ function matchesAnyTag(currentTags, article) {
   if (!currentTags.length) return false;
 
   const articleTags = getArticleTags(article);
-  return articleTags.some((tag) => currentTags.includes(tag));
+  return articleTags.some((tag) => currentTags.includes(tag)
+    || currentTags.includes(tag.split('/').pop()));
 }
 
 function matchesCategoryTree(currentTree, article) {
@@ -458,10 +460,12 @@ function getFallbackTitle(sourceProp, refPath) {
 
 async function getAutoArticles(mode) {
   const all = filterArticlesByCurrentLocale(await safeGetVisibleArticles());
-  const currentArticle = extractCurrentArticle(all);
+  const isTaxonomyPage = ['category', 'tag'].includes(getMetaContent('page-type').toLowerCase())
+    || Boolean(getTypedPageSuffix('category') || getTypedPageSuffix('tag'));
+  const currentArticle = isTaxonomyPage ? null : extractCurrentArticle(all);
   const currentPath = normalizePath(window.location.pathname);
   const withoutCurrent = all.filter(
-    (article) => !samePath(article.path || article.href, currentPath),
+    (article) => isTaxonomyPage || !samePath(article.path || article.href, currentPath),
   );
 
   if (mode === 'auto-tag') {
@@ -495,7 +499,7 @@ function findArticleByRef(allArticles, refPath) {
 
   return allArticles.find(
     (article) => normalizePath(article.path || article.href) === target,
-  );
+  ) || allArticles.find((article) => sameArticlePath(article.path || article.href, refPath));
 }
 
 function getLegacyManualRows(block) {

@@ -11,6 +11,7 @@
 
 import getEnvironmentConfig from './environment-config.js';
 import { taxonomyKey } from './taxonomy.js';
+import { getTypedPageSuffix } from './page-links.js';
 import { getCookieValue, getClientCountrySync } from './client-country.js';
 import { getSelectedCurrency } from './currency.js';
 
@@ -231,10 +232,13 @@ function getTaxonomyParts(value) {
   return key.replace(/^\/(?:category|tag)\//, '').split('/').filter(Boolean);
 }
 
-function getTaxonomyPartsFromPath() {
-  const path = window.location.pathname;
-  if (!/\/(?:category|tag)\/[^/]/i.test(path)) return [];
-  return getTaxonomyParts(path);
+function getTaxonomyPartsFromPath(kind) {
+  const metadata = kind === 'tag'
+    ? getMeta('article-tags')
+    : (getMeta('article-category-path') || getMeta('article-category'));
+  if (metadata) return getTaxonomyParts(metadata);
+  const suffix = getTypedPageSuffix(kind);
+  return suffix ? getTaxonomyParts(`/${kind}/${suffix}`) : [];
 }
 
 function isMicrositeRoot() {
@@ -258,7 +262,7 @@ function getContentGroup() {
   const kind = getPageType();
 
   if (kind === 'tag') {
-    const [tag] = getTaxonomyPartsFromPath();
+    const [tag] = getTaxonomyPartsFromPath('tag');
     return {
       section: PAGE_SECTION,
       pageType: sanitizeValue(tag) || PAGE_TYPE_DEFAULT,
@@ -276,7 +280,7 @@ function getContentGroup() {
   }
 
   if (kind === 'category') {
-    const [category, subcategory] = getTaxonomyPartsFromPath();
+    const [category, subcategory] = getTaxonomyPartsFromPath('category');
     if (!category) {
       return {
         section: PAGE_SECTION,
