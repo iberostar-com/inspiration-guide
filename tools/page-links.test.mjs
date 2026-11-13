@@ -351,6 +351,67 @@ test('Author generic-index fallback fetches real article resources when localize
   ]);
 });
 
+test('Author resolves a selected article missing from the index directly from its page', async () => {
+  const ref = '/content/inspiration-guide/es-es/inspiration-guide/articles/NombreOriginal.html';
+  const requests = [];
+  const data = await load('scripts/inspiration-data.js', `${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide.html`, {
+    DOMParser: function Parser() {
+      this.parseFromString = () => ({
+        querySelector: (selector) => ({
+          'meta[name="page-type"]': { content: 'article' },
+          'meta[property="og:title"]': { content: 'Selected article' },
+          'meta[name="article-image"]': { content: '/content/dam/image.jpg' },
+          'meta[name="article-tags"]': { content: 'inspiration-guide:tags/mallorca' },
+        }[selector] || null),
+      });
+    },
+    fetch: async (url) => {
+      requests.push(url);
+      return { ok: true, text: async () => '<html></html>' };
+    },
+    stubs: { [resolve(ROOT, 'scripts/iberostar/taxonomy.js')]: 'export async function taxonomyTitle() { return ""; }' },
+  });
+  const article = await data.getAuthorArticleByReference(ref);
+  assert.equal(article.title, 'Selected article');
+  assert.equal(article.image, '/content/dam/image.jpg');
+  assert.equal(article.resourcePath, ref);
+  assert.ok(article.tags.includes('inspiration-guide:tags/mallorca'));
+  assert.deepEqual(requests, [ref]);
+});
+
+test('Direct article lookup rejects missing pages, non-articles and external links', async () => {
+  let status = 200;
+  let type = 'category';
+  let calls = 0;
+  const options = {
+    DOMParser: function Parser() {
+      this.parseFromString = () => ({
+        querySelector: (selector) => {
+          if (selector === 'meta[name="page-type"]') return { content: type };
+          if (selector === 'title') return { textContent: 'Page' };
+          return null;
+        },
+      });
+    },
+    fetch: async () => {
+      calls += 1;
+      return { ok: status === 200, status, text: async () => '<html></html>' };
+    },
+    stubs: { [resolve(ROOT, 'scripts/iberostar/taxonomy.js')]: 'export async function taxonomyTitle() { return ""; }' },
+  };
+  const ref = '/content/inspiration-guide/es-es/inspiration-guide/articles/missing.html';
+  const data = await load('scripts/inspiration-data.js', `${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide.html`, options);
+  assert.equal(await data.getAuthorArticleByReference(ref), null);
+  status = 404;
+  type = 'article';
+  assert.equal(await data.getAuthorArticleByReference(ref), null);
+  assert.equal(await data.getAuthorArticleByReference('https://external.example/es-es/inspiration-guide/article'), null);
+  assert.equal(calls, 2);
+  const published = await load('scripts/inspiration-data.js', 'https://www.iberostar.com/es-es/inspiration-guide', options);
+  assert.equal(await published.getAuthorArticleByReference(ref), null);
+  assert.equal(calls, 2);
+});
+
 test('Highlight grid matches Author references to mapped article index paths', async () => {
   const entry = 'blocks/editorial-highlight-grid/editorial-highlight-grid.js';
   const source = await readFile(resolve(ROOT, entry), 'utf8');
@@ -359,7 +420,7 @@ test('Highlight grid matches Author references to mapped article index paths', a
       stubs: {
         [resolve(ROOT, entry)]: `${source}\nexport { findArticle };`,
         [resolve(ROOT, 'scripts/iberostar/media.js')]: 'export function createResponsiveImage() {}',
-        [resolve(ROOT, 'scripts/inspiration-data.js')]: 'export function articleMatchesCategory() {} export function getArticles() {} export function getPageCategoryPath() {}',
+        [resolve(ROOT, 'scripts/inspiration-data.js')]: 'export function articleMatchesCategory() {} export function getArticles() {} export function getPageCategoryPath() {} export function getAuthorArticleByReference() {}',
         [resolve(ROOT, 'scripts/iberostar/article-card.js')]: 'export function createArticleCard() {}',
         [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export function getTranslation() {}',
         [resolve(ROOT, 'scripts/scripts.js')]: 'export function moveInstrumentation() {}',
@@ -417,6 +478,11 @@ test('Highlight automatic sources match namespaced tags and hierarchical categor
         ]; }
         export function articleMatchesCategory(article, category) { return article.categoryPath === category || article.categoryPath.startsWith(category + '/'); }
         export function getPageCategoryPath() { return 'destinos'; }
+        export async function getAuthorArticleByReference(ref) {
+          return ref.endsWith('/unindexed.html')
+            ? { id: 'unindexed', title: 'Unindexed', path: ref }
+            : null;
+        }
       `,
     },
   });
@@ -453,6 +519,16 @@ test('Highlight automatic sources match namespaced tags and hierarchical categor
   }, { selectArticle: 'Select an article' });
   assert.equal(manual[0].id, 'new');
   assert.equal(manual[0].sourceRow, referenceRow);
+  referenceRow.querySelector = () => ({
+    getAttribute: () => '/content/inspiration-guide/es-es/inspiration-guide/articles/unindexed.html',
+  });
+  const unindexed = await grid.manualItems({
+    ...block,
+    children: [referenceRow],
+    closest: () => ({}),
+  }, { selectArticle: 'Select an article' });
+  assert.equal(unindexed[0].id, 'unindexed');
+  assert.equal(unindexed[0].sourceRow, referenceRow);
   referenceRow.querySelector = () => ({ getAttribute: () => '/es-es/inspiration-guide/missing' });
   const unresolved = await grid.manualItems({
     ...block,

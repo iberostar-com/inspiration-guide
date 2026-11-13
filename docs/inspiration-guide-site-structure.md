@@ -82,7 +82,8 @@ These fields are now available in [`models/_page.json`](/Users/josuerodriguez/ae
   the number added by each load-more action.
 - Article data comes from the locale's articles index. In Author, selected
   references use AEM content paths; the grid matches them to mapped index paths.
-  Newly authored articles must be available in the index before their cards render.
+  In Author, a selected article missing from the index is resolved directly
+  from its article page; published listings still depend on the index.
 - Tag and category context for mapped pages comes from page metadata, or from the
   mapped URL when `page-type` identifies the page. Blog Split List, Editorial
   Article Grid and content grouping use this context as well. Without a type or

@@ -739,6 +739,7 @@ async function fetchArticleMetadata(path) {
   return {
     path: articlePath,
     url: articlePath,
+    pageType: getMetaFromDocument(doc, 'page-type'),
     title:
       doc.querySelector('h1')?.textContent?.trim()
       || getMetaFromDocument(doc, 'jcr:title')
@@ -925,6 +926,38 @@ async function withCategoryTitles(articles) {
     const title = await taxonomyTitle(reference);
     return title ? { ...article, category: title } : article;
   }));
+}
+
+// Selected pages can exist in Author before they are present in the published index.
+export async function getAuthorArticleByReference(reference) {
+  if (!isAuthorContext() || !reference) return null;
+
+  const resolved = toPageHref(reference, { pageType: 'article' });
+  let url;
+  try {
+    url = new URL(resolved, window.location.origin);
+  } catch (error) {
+    console.warn('[inspiration-data] Invalid article reference', reference, error); // eslint-disable-line no-console
+    return null;
+  }
+  if (url.origin !== window.location.origin
+    || !/^\/content\/[^/]+\/[a-z]{2}-[a-z]{2}\/inspiration-guide\/articles\/.+/i.test(url.pathname)) {
+    console.warn('[inspiration-data] Unsupported article reference', reference); // eslint-disable-line no-console
+    return null;
+  }
+
+  try {
+    const metadata = await fetchArticleMetadata(url.pathname);
+    if (metadata.pageType.toLowerCase() !== 'article') {
+      throw new Error(`Not an article page: ${url.pathname}`);
+    }
+    const article = normalizeArticle({ ...metadata, resourcePath: url.pathname }, 0);
+    if (!isCompleteArticle(article)) throw new Error(`Incomplete or hidden article: ${url.pathname}`);
+    return (await withCategoryTitles([article]))[0];
+  } catch (error) {
+    console.warn('[inspiration-data] Unable to resolve article reference', reference, error); // eslint-disable-line no-console
+    return null;
+  }
 }
 
 let articlesPromise = null;

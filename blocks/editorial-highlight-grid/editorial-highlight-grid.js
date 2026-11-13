@@ -1,6 +1,7 @@
 import { createResponsiveImage } from '../../scripts/iberostar/media.js';
 import {
   articleMatchesCategory,
+  getAuthorArticleByReference,
   getArticles,
   getPageCategoryPath,
 } from '../../scripts/inspiration-data.js';
@@ -318,11 +319,12 @@ async function manualItems(block, labels) {
   const all = rows.some((row) => row.children.length < 4) ? await getArticles() : [];
   const isEditor = !!block.closest('[data-aue-resource]');
 
-  return rows.map((row, index) => {
+  return (await Promise.all(rows.map(async (row, index) => {
     const cells = [...row.children];
     if (cells.length < 4) {
       const refPath = getRefPath(row);
-      const article = findArticle(all, refPath);
+      const article = findArticle(all, refPath)
+        || (isEditor ? await getAuthorArticleByReference(refPath) : null);
       if (article) {
         return {
           ...article,
@@ -346,7 +348,7 @@ async function manualItems(block, labels) {
       href: cells[3]?.textContent?.trim() || '#',
       sourceRow: row,
     };
-  }).filter(Boolean);
+  }))).filter(Boolean);
 }
 
 async function decorateDefault(block) {
@@ -424,7 +426,7 @@ function enhanceCard(card) {
   }
 }
 
-function renderManualGrid(block, all, labels) {
+async function renderManualGrid(block, all, labels) {
   const configRows = getConfigRows(block);
   const title = textByProp(block, 'title') || configRows[1]?.textContent?.trim() || '';
   const levels = configRows
@@ -451,13 +453,13 @@ function renderManualGrid(block, all, labels) {
   const list = document.createElement('ul');
   list.className = 'editorial-highlight-grid-list';
 
-  const items = [];
-  getArticleRows(block).forEach((row) => {
+  const items = (await Promise.all(getArticleRows(block).map(async (row) => {
     const refPath = getRefPath(row);
-    const article = findArticle(all, refPath);
+    const article = findArticle(all, refPath)
+      || (isEditor ? await getAuthorArticleByReference(refPath) : null);
     // Skip unresolved items on published pages, but keep an editable placeholder
     // in Universal Editor so a just-added item can still be configured.
-    if (!article && !isEditor) return;
+    if (!article && !isEditor) return null;
 
     const li = document.createElement('li');
     li.className = 'editorial-highlight-grid-item';
@@ -478,8 +480,8 @@ function renderManualGrid(block, all, labels) {
       li.append(placeholder);
     }
 
-    items.push(li);
-  });
+    return li;
+  }))).filter(Boolean);
   list.append(...items);
   rendered.append(list);
 
@@ -510,7 +512,7 @@ function renderManualGrid(block, all, labels) {
 
 async function decorateHome(block) {
   const all = await getArticles();
-  renderManualGrid(block, all, await getUiLabels());
+  await renderManualGrid(block, all, await getUiLabels());
 }
 
 // ---------- tag variant (feed of articles for the current tag page) ----------
