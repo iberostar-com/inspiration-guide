@@ -124,11 +124,11 @@
         }
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "article-image",
         "label": "Article Image",
-        "multi": false,
         "condition": {
           "==": [
             {
@@ -197,11 +197,11 @@
         }
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "article-author-image",
         "label": "Article Author Image",
-        "multi": false,
         "condition": {
           "==": [
             {
@@ -315,10 +315,10 @@
     "id": "image",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -452,11 +452,11 @@
     "id": "article-content-image",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -645,11 +645,11 @@
         }
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "poster",
-        "label": "Poster Image (optional)",
-        "multi": false
+        "label": "Poster Image (optional)"
       },
       {
         "component": "text",
@@ -708,11 +708,11 @@
     "id": "article-main-image",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image Override",
-        "multi": false
+        "label": "Image Override"
       },
       {
         "component": "text",
@@ -980,11 +980,11 @@
         "value": ""
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "article_image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -1036,11 +1036,11 @@
         "value": ""
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "article_authorImage",
-        "label": "Author Image",
-        "multi": false
+        "label": "Author Image"
       },
       {
         "component": "aem-content",
@@ -1081,11 +1081,11 @@
     "id": "card",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -1156,11 +1156,11 @@
         "value": ""
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -1575,11 +1575,11 @@
     "id": "editorial-article",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -1898,11 +1898,11 @@
         "value": ""
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "article_image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -2149,11 +2149,11 @@
     "id": "grid-category-gallery-card",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -2196,18 +2196,18 @@
     "id": "header-brand",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "logo",
-        "label": "Logo (móvil)",
-        "multi": false
+        "label": "Logo (móvil)"
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "logoDesktop",
-        "label": "Logo (desktop)",
-        "multi": false
+        "label": "Logo (desktop)"
       },
       {
         "component": "text",
@@ -2249,11 +2249,11 @@
     "id": "hero-blog",
     "fields": [
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "hero_icon",
-        "label": "Icon",
-        "multi": false
+        "label": "Icon"
       },
       {
         "component": "text",
@@ -2385,11 +2385,11 @@
         "value": "default"
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -2494,11 +2494,11 @@
         ]
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "media_image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -2941,11 +2941,11 @@
         "label": "CTA Link"
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",
@@ -3136,11 +3136,11 @@
         "value": ""
       },
       {
-        "component": "reference",
+        "component": "custom-asset-namespace:custom-asset",
+        "configUrl": "/content/dam/iberostar-com/shared-data/jsons/asset-picker.config.json",
         "valueType": "string",
         "name": "media_image",
-        "label": "Image",
-        "multi": false
+        "label": "Image"
       },
       {
         "component": "text",

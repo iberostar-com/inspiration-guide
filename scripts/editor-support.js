@@ -8,6 +8,7 @@ import {
 } from './aem.js';
 import { decorateRichtext } from './editor-support-rte.js';
 import { decoratePageLinks } from './iberostar/page-links.js';
+import decorateDynamicMediaLinks from './iberostar/dynamic-media-links.js';
 // eslint-disable-next-line import/no-cycle
 import { decorateButtons } from './scripts.js';
 
@@ -40,6 +41,7 @@ async function applyChanges(event) {
           newBlock.setAttribute('data-block-name', existingBlock.dataset.blockName);
           newBlock.setAttribute('data-block-status', 'initialized');
           existingBlock.insertAdjacentElement('afterend', newBlock);
+          decorateDynamicMediaLinks(newBlock);
           decorateRichtext(newBlock);
           decorateButtons(newBlock);
           decorateIcons(newBlock);
@@ -57,6 +59,7 @@ async function applyChanges(event) {
       if (elementParent) {
         const parentEl = elementParent.parentElement;
         elementParent.insertAdjacentElement('afterend', element);
+        decorateDynamicMediaLinks(element);
         decorateRichtext(element);
         decorateButtons(element);
         decorateIcons(element);

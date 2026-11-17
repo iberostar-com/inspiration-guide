@@ -14,10 +14,12 @@
     "lint": "npm run lint:js && npm run lint:css",
     "lint:fix": "npm run lint:js -- --fix && npm run lint:css -- --fix",
     "test:page-links": "node --experimental-vm-modules --test tools/page-links.test.mjs",
-    "build:json": "npm-run-all -p build:json:models build:json:definitions build:json:filters",
-    "build:json:models": "merge-json-cli -i \"models/_component-models.json\" -o \"component-models.json\"",
+    "test:asset-picker": "node --test tools/build/apply-custom-asset-picker.test.mjs",
+    "build:json": "npm-run-all -p build:json:models build:json:definitions build:json:filters build:json:asset-picker",
+    "build:json:models": "merge-json-cli -i \"models/_component-models.json\" -o \"component-models.json\" && node tools/build/apply-custom-asset-picker.mjs",
     "build:json:definitions": "merge-json-cli -i \"models/_component-definition.json\" -o \"component-definition.json\"",
     "build:json:filters": "merge-json-cli -i \"models/_component-filters.json\" -o \"component-filters.json\"",
+    "build:json:asset-picker": "merge-json-cli -i \"tools/assets-selector/_asset-picker.prod.json\" -o \"tools/assets-selector/asset-picker.prod.json\" && merge-json-cli -i \"tools/assets-selector/_asset-picker.stage.json\" -o \"tools/assets-selector/asset-picker.stage.json\" && merge-json-cli -i \"tools/assets-selector/_asset-picker.qa.json\" -o \"tools/assets-selector/asset-picker.qa.json\" && merge-json-cli -i \"tools/assets-selector/_asset-picker.dev.json\" -o \"tools/assets-selector/asset-picker.dev.json\"",
     "prepare": "husky"
   },
   "repository": {
