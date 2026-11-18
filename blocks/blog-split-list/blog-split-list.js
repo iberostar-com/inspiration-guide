@@ -162,14 +162,14 @@ function isAuthoredArticleRow(row) {
 
   if (row.children.length > 1) return true;
 
-  if (row.getAttribute('data-aue-model') === 'blog-split-list-article') return true;
+  if (row.dataset.aueModel === 'blog-split-list-article') return true;
 
   if (row.querySelector('[data-aue-model="blog-split-list-article"]')) return true;
 
   if (cells.length > 3 && row.querySelector('a[href], img, picture')) return true;
 
   return [...row.querySelectorAll('[data-aue-prop]')]
-    .some((el) => el.getAttribute('data-aue-prop')?.startsWith('article_'));
+    .some((el) => el.dataset.aueProp?.startsWith('article_'));
 }
 
 // The mode select renders as a plain config row whose position depends on the
@@ -188,11 +188,11 @@ function getPropElement(root, propName) {
 }
 
 function rowContainsReservedProp(row) {
-  const ownProp = row.getAttribute('data-aue-prop');
+  const ownProp = row.dataset.aueProp;
   if (ownProp && RESERVED_PROPS.has(ownProp)) return true;
 
   return [...row.querySelectorAll('[data-aue-prop]')]
-    .some((el) => RESERVED_PROPS.has(el.getAttribute('data-aue-prop')));
+    .some((el) => RESERVED_PROPS.has(el.dataset.aueProp));
 }
 
 function getFieldByProp(block, propName) {
@@ -304,7 +304,7 @@ function getTagMatchKeys(value) {
     ? withoutQuery.split(':').slice(1).join(':')
     : withoutQuery;
   const pathSegments = withoutNamespace.split('/').filter(Boolean);
-  const leaf = pathSegments[pathSegments.length - 1] || '';
+  const leaf = pathSegments.at(-1) || '';
 
   return [
     normalizeSlug(raw),
@@ -359,7 +359,7 @@ function getCurrentLocale() {
 function getArticleLocale(article = {}) {
   const rawPath = article.path || article.url || article.href || '';
   const normalizedPath = toPublicContentPath(rawPath);
-  const match = `${normalizedPath || ''}`.match(LOCALE_PATTERN)?.[0] || '';
+  const match = new RegExp(LOCALE_PATTERN).exec(`${normalizedPath || ''}`)?.[0] || '';
   return match.replaceAll('/', '').toLowerCase();
 }
 
@@ -402,7 +402,7 @@ function getConfiguredMode(block) {
 
   const configured = (getTextValue(block, 'mode', '')
     || getModeRowValue(block)
-    || block.getAttribute('data-mode')
+    || block.dataset.mode
     || '').toLowerCase();
 
   return configured || 'auto-filter';
@@ -412,7 +412,7 @@ function getConfiguredMaxItems(block) {
   const fromProp = Number.parseInt(getTextValue(block, 'maxItems', ''), 10);
   if (!Number.isNaN(fromProp) && fromProp > 0) return fromProp;
 
-  const fromAttr = Number.parseInt(block.getAttribute('data-max-items') || '', 10);
+  const fromAttr = Number.parseInt(block.dataset.maxItems || '', 10);
   return !Number.isNaN(fromAttr) && fromAttr > 0 ? fromAttr : 3;
 }
 
@@ -433,7 +433,7 @@ function normalizeArticle(article = {}, index = 0) {
   const categorySlug = normalizeValue(article.categorySlug || normalizeSlug(category));
 
   return {
-    id: `${normalizeValue(article.id) || path || `article-${index + 1}`}`,
+    id: normalizeValue(article.id) || path || `article-${index + 1}`,
     authorImage: normalizeValue(article.authorImage),
     authorName: normalizeValue(article.authorName || article.author),
     category,
@@ -840,11 +840,13 @@ export default async function decorate(block) {
 
   const mode = getConfiguredMode(block);
   const maxItems = getConfiguredMaxItems(block);
-  // Authored headings are optional: an empty field renders no heading at all,
-  // so a page can show a single title instead of one per column.
+  // Authored headings are optional: an empty featured field renders no heading.
+  // The latest column falls back to the translated label when left empty.
   const featuredTitle = getTextValue(block, 'featuredLabel', '');
   const featuredTitleTag = getRenderTag(block, 'featuredLabelHeading', 'p');
-  const latestTitle = getTextValue(block, 'latestLabel', '');
+  const authoredLatestTitle = getTextValue(block, 'latestLabel', '');
+  const latestTitle = authoredLatestTitle
+    || await getTranslation('latestColumnTitle', 'Últimas publicaciones');
   const latestTitleTag = getRenderTag(block, 'latestLabelHeading', 'p');
   const featuredBadge = getTextValue(block, 'featuredBadge', '');
   const featuredArticleTitleTag = getRenderTag(block, 'featuredArticleTitleHeading', 'h2');
@@ -852,7 +854,6 @@ export default async function decorate(block) {
   const ctaLabel = getTextValue(block, 'ctaLabel', '')
     || await getTranslation('readArticle', 'Leer artículo')
     || await getPlaceholder('readArticle', 'Leer artículo');
-  const latestPublications = await getTranslation('latestColumnTitle', 'Últimas publicaciones');
   const featuredReference = getFeaturedReference(block);
   let items = mode === 'manual'
     ? splitManualItems(fromManualRows(block), maxItems, featuredReference)
@@ -874,8 +875,11 @@ export default async function decorate(block) {
   const wrapper = document.createElement('div');
   wrapper.className = 'blog-split-list-rendered';
   // With at least one column heading both columns share a heading row, so the
-  // media of each column stays aligned even when only one title is authored.
-  if (featuredTitle || latestTitle) wrapper.classList.add('blog-split-list-has-headings');
+  // media of each column stays aligned even when only one title is shown.
+  const hasLatestColumn = items.length > 1;
+  if (featuredTitle || authoredLatestTitle || (hasLatestColumn && latestTitle)) {
+    wrapper.classList.add('blog-split-list-has-headings');
+  }
 
   const featuredColumn = document.createElement('section');
   featuredColumn.className = 'blog-split-list-featured-column';
@@ -887,7 +891,7 @@ export default async function decorate(block) {
   );
   wrapper.append(featuredColumn);
 
-  if (items.length > 1) {
+  if (hasLatestColumn) {
     const latestColumn = document.createElement('section');
     latestColumn.className = 'blog-split-list-latest-column';
     const latestEyebrow = createEyebrow(latestTitle, latestTitleTag);
@@ -898,11 +902,6 @@ export default async function decorate(block) {
     items.slice(1).forEach((item) => {
       list.append(createListItem(item, ctaLabel, latestArticleTitleTag));
     });
-    const latestPublicationItem = document.createElement('div');
-    latestPublicationItem.className = 'blog-split-list-eyebrow';
-    latestPublicationItem.textContent = latestPublications;
-
-    latestColumn.append(latestPublicationItem);
     latestColumn.append(list);
     wrapper.append(latestColumn);
   }

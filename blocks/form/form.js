@@ -15,14 +15,14 @@ function decorateNewsletterForm(block) {
   let form = block.querySelector('form');
   if (!form) {
     form = document.createElement('form');
-    form.method = block.getAttribute('data-method') || 'POST';
-    form.action = block.getAttribute('data-action') || '/api/newsletter';
+    form.method = block.dataset.method || 'POST';
+    form.action = block.dataset.action || '/api/newsletter';
     block.appendChild(form);
   }
 
   // Ensure form attributes
   form.method = form.method || 'POST';
-  form.action = form.action || block.getAttribute('data-action') || '/api/newsletter';
+  form.action = form.action || block.dataset.action || '/api/newsletter';
 
   // Process form fields
   const emailField = form.querySelector('input[type="email"]');
@@ -66,8 +66,8 @@ function decorateDefaultForm(block) {
   let form = block.querySelector('form');
   if (!form) {
     form = document.createElement('form');
-    form.method = block.getAttribute('data-method') || 'POST';
-    form.action = block.getAttribute('data-action') || '';
+    form.method = block.dataset.method || 'POST';
+    form.action = block.dataset.action || '';
     block.appendChild(form);
   }
 
@@ -75,7 +75,7 @@ function decorateDefaultForm(block) {
 }
 
 export default async function decorate(block) {
-  const variant = block.getAttribute('data-variant') || 'default';
+  const variant = block.dataset.variant || 'default';
 
   if (variant === 'newsletter') {
     decorateNewsletterForm(block);

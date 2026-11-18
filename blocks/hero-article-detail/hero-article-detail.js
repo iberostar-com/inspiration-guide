@@ -23,7 +23,8 @@ async function copyLink(text) {
     textarea.style.opacity = '0';
     document.body.append(textarea);
     textarea.select();
-    const copied = document.execCommand('copy');
+    // Keep this fallback for browsers without the async Clipboard API.
+    const copied = document.execCommand('copy'); // NOSONAR
     textarea.remove();
     return copied;
   } catch {
@@ -80,7 +81,7 @@ function getMetaValue(name, fallback = '') {
 // The category metadata holds a hierarchical tag id such as
 // `inspiration-guide:categorías/destinos/islas-baleares`; the concrete category
 // is the last segment, never the tag tree root.
-function toCategoryLabel(rawValue) {
+async function toCategoryLabel(rawValue) {
   const source = `${rawValue || ''}`.trim();
   if (!source) return '';
 

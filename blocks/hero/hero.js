@@ -92,7 +92,7 @@ function decorateArticleHero(block) {
   }
 
   // Metadata
-  if (cells[1] && cells[1].textContent.trim()) {
+  if (cells[1]?.textContent.trim()) {
     const metadata = document.createElement('div');
     metadata.className = 'hero-metadata';
     metadata.innerHTML = cells[1].innerHTML;
@@ -106,7 +106,7 @@ function decorateArticleHero(block) {
   wrapper.appendChild(h1);
 
   // Subtitle
-  if (cells[3] && cells[3].textContent.trim()) {
+  if (cells[3]?.textContent.trim()) {
     const subtitle = document.createElement('p');
     subtitle.className = 'hero-subtitle';
     subtitle.innerHTML = cells[3].innerHTML;
@@ -144,7 +144,7 @@ function decorateBlogHero(block) {
   wrapper.appendChild(h1);
 
   // Subtitle
-  if (cells[2] && cells[2].textContent.trim()) {
+  if (cells[2]?.textContent.trim()) {
     const subtitle = document.createElement('p');
     subtitle.className = 'hero-subtitle';
     subtitle.textContent = cells[2].textContent;
@@ -166,7 +166,7 @@ function decorateBlogHero(block) {
 }
 
 export default async function decorate(block) {
-  const variant = block.getAttribute('data-variant') || 'default';
+  const variant = block.dataset.variant || 'default';
 
   switch (variant) {
     case 'tag':

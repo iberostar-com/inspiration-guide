@@ -100,7 +100,7 @@ function createCard(row) {
 
   if (icon) {
     const iconEl = document.createElement('i');
-    iconEl.className = `ibh-icon-${icon.replace(/_/g, '-')}`;
+    iconEl.className = `ibh-icon-${icon.replaceAll('_', '-')}`;
     card.append(iconEl);
   }
 

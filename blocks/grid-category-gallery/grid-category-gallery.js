@@ -23,8 +23,8 @@ function getCells(row) {
   while (
     content.children.length === 1
     && content.firstElementChild?.tagName === 'DIV'
-    && !content.firstElementChild.hasAttribute('data-aue-prop')
-    && !content.firstElementChild.hasAttribute('data-aue-resource')
+    && !Object.hasOwn(content.firstElementChild.dataset, 'aueProp')
+    && !Object.hasOwn(content.firstElementChild.dataset, 'aueResource')
   ) {
     content = content.firstElementChild;
   }
@@ -86,7 +86,7 @@ function getConfigField(block, propName, legacyAttr) {
   if (propName === 'cta') row = ctaRow || configRows[3] || configRows[2];
   if (propName === 'ctaText') row = ctaRow || configRows[2];
   const cells = getCells(row);
-  return cells[cells.length - 1] || null;
+  return cells.at(-1) || null;
 }
 
 function getConfigText(block, propName, legacyAttr) {
@@ -118,7 +118,7 @@ function restoreSourceRows(block) {
     moveInstrumentation(item, row);
     row.classList.remove('grid-category-gallery-source');
     row.removeAttribute('aria-hidden');
-    block.insertBefore(row, rendered);
+    rendered.before(row);
   });
   rendered.remove();
 }

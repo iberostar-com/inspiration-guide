@@ -41,7 +41,7 @@ function getCells(row) {
   while (
     content.children.length === 1
     && content.firstElementChild?.tagName === 'DIV'
-    && !content.firstElementChild.hasAttribute('data-aue-prop')
+    && !Object.hasOwn(content.firstElementChild.dataset, 'aueProp')
   ) {
     content = content.firstElementChild;
   }
@@ -83,7 +83,7 @@ function getField(block, propName) {
     if (isTagField) {
       // tag_tagLabel may appear as the last row when tag_layout was not authored.
       if (!names.some((n) => n === 'tag_tagLabel' || n === 'tagLabel')) return null;
-      const lastRow = sourceRows[sourceRows.length - 1];
+      const lastRow = sourceRows.at(-1);
       // Only read the last row as a tag row if it contains no media or links.
       if (!lastRow || lastRow.querySelector('picture, img[src], a[href]')) return null;
       return getCells(lastRow)[0] || null;
@@ -125,7 +125,7 @@ function getImage(block) {
   const field = getField(block, 'image');
   return getImageElement(field)?.src
     || getAnchor(field)?.getAttribute('href')?.trim()
-    || block.getAttribute('data-image')?.trim()
+    || block.dataset.image?.trim()
     || '';
 }
 
@@ -154,8 +154,8 @@ function getClassVariant(block) {
 
 function getVariant(block) {
   return [
-    block.getAttribute('data-layout'),
-    block.getAttribute('data-variant'),
+    block.dataset.layout,
+    block.dataset.variant,
     getClassVariant(block),
     getText(block, 'layout', '', ''),
   ].map(normalizeVariant).find(Boolean) || 'horizontal';

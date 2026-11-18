@@ -233,7 +233,8 @@ function buildCurrencyOption(code, displayName, selectedCurrency) {
 
   const codeLine = document.createElement('span');
   codeLine.className = 'nav-language-currency-code';
-  codeLine.textContent = `${code}${metadata?.symbol ? ` - ${metadata.symbol}` : ''}`;
+  codeLine.textContent = code;
+  if (metadata?.symbol) codeLine.textContent += ` - ${metadata.symbol}`;
 
   button.append(name, codeLine);
 
@@ -291,7 +292,7 @@ export default async function decorate(block) {
 
   const authoredLabel = getTextFromField(getPropElement(block, 'label'))
     || getTextFromField(fieldRows[0])
-    || block.getAttribute('data-label');
+    || block.dataset.label;
 
   // Like iberostar.com, the trigger shows the full label of the active
   // language option ("English US | EUR"); authored label is the fallback.
@@ -516,7 +517,7 @@ export default async function decorate(block) {
       const focusable = getFocusable();
       if (!focusable.length) return;
       const first = focusable[0];
-      const last = focusable[focusable.length - 1];
+      const last = focusable.at(-1);
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();

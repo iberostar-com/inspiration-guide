@@ -70,8 +70,12 @@ function getFieldByProp(block, propName) {
   return positionalConfig?.rows[propIndex] || null;
 }
 
+function kebabCaseUppercase(char) {
+  return `-${char.toLowerCase()}`;
+}
+
 function toDataAttributeName(propName) {
-  return `data-${propName.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)}`;
+  return `data-${propName.replace(/[A-Z]/g, kebabCaseUppercase)}`;
 }
 
 function toDataAttributeNameWithDigitDashes(propName) {
@@ -156,7 +160,7 @@ function getArticleLocale(article) {
   if (!normalized) return '';
 
   const path = normalizePath(normalized);
-  return (path.match(LOCALE_PATTERN)?.[0] || '').replaceAll('/', '').toLowerCase();
+  return (new RegExp(LOCALE_PATTERN).exec(path)?.[0] || '').replaceAll('/', '').toLowerCase();
 }
 
 function filterArticlesByCurrentLocale(articles) {
@@ -311,7 +315,7 @@ function getLeafCategoryLabel(raw) {
     .flatMap((part) => `${part}`.split('/'))
     .map((part) => part.split(':').pop() || '')
     .filter(Boolean);
-  return tagTitle(tree[tree.length - 1] || '');
+  return tagTitle(tree.at(-1) || '');
 }
 
 function getComparableTimestamp(article) {
@@ -446,7 +450,7 @@ async function safeGetVisibleArticles() {
 }
 
 function toFallbackTitleFromPath(path) {
-  const slug = normalizePath(path).split('/').filter(Boolean).pop() || '';
+  const slug = normalizePath(path).split('/').findLast(Boolean) || '';
   if (!slug) return '';
 
   return tagTitle(slug);
@@ -508,7 +512,7 @@ function getLegacyManualRows(block) {
   return getSourceRows(block)
     .filter((row) => !row.querySelector('[data-aue-prop]')
       || [...row.querySelectorAll('[data-aue-prop]')]
-        .some((el) => !CONFIG_PROPS.has(el.getAttribute('data-aue-prop'))))
+        .some((el) => !CONFIG_PROPS.has(el.dataset.aueProp)))
     .slice(0, MAX_ITEMS)
     .map((row, index) => ({ row, index }));
 }
@@ -679,7 +683,7 @@ async function readConfig(block) {
     eyebrowHeading: sanitizeHeadingTag(textByProp(block, 'eyebrowHeading', 'h2'), 'h2'),
     title: textByProp(block, 'title', ''),
     titleHeading: sanitizeHeadingTag(textByProp(block, 'titleHeading', 'p'), 'p'),
-    mode: sanitizeMode(textByProp(block, 'mode', block.getAttribute('data-mode') || 'manual')),
+    mode: sanitizeMode(textByProp(block, 'mode', block.dataset.mode || 'manual')),
     ctaText: textByProp(block, 'cardCtaLabel', fallbackCtaText),
     ctaTarget: sanitizeLinkTarget(textByProp(block, 'ctaTarget', '_self')),
   };
