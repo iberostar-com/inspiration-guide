@@ -514,3 +514,172 @@ indices:
       lastModified:
         select: none
         value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  # SEO sitemap sources: indexable pages only, decoupled from the frontend articles-index.
+  seoIndexEsEs:
+    include:
+      - '/es-es/inspiration-guide'
+      - '/es-es/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/es-es/inspiration-guide/'
+      - '/es-es/inspiration-guide/nav'
+      - '/es-es/inspiration-guide/footer'
+      - '/es-es/inspiration-guide/language-selector'
+      - '/es-es/inspiration-guide/fragments'
+      - '/es-es/inspiration-guide/fragments/**'
+      - '/es-es/inspiration-guide/articles'
+      - '/es-es/inspiration-guide/articles/**'
+      - '/es-es/inspiration-guide/category'
+      - '/es-es/inspiration-guide/category/**'
+      - '/es-es/inspiration-guide/tag'
+      - '/es-es/inspiration-guide/tag/**'
+    target: /es-es/inspiration-guide/seo-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  seoIndexEnUs:
+    include:
+      - '/en-us/inspiration-guide'
+      - '/en-us/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/en-us/inspiration-guide/'
+      - '/en-us/inspiration-guide/nav'
+      - '/en-us/inspiration-guide/footer'
+      - '/en-us/inspiration-guide/language-selector'
+      - '/en-us/inspiration-guide/fragments'
+      - '/en-us/inspiration-guide/fragments/**'
+      - '/en-us/inspiration-guide/articles'
+      - '/en-us/inspiration-guide/articles/**'
+      - '/en-us/inspiration-guide/category'
+      - '/en-us/inspiration-guide/category/**'
+      - '/en-us/inspiration-guide/tag'
+      - '/en-us/inspiration-guide/tag/**'
+    target: /en-us/inspiration-guide/seo-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  seoIndexEnGb:
+    include:
+      - '/en-gb/inspiration-guide'
+      - '/en-gb/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/en-gb/inspiration-guide/'
+      - '/en-gb/inspiration-guide/nav'
+      - '/en-gb/inspiration-guide/footer'
+      - '/en-gb/inspiration-guide/language-selector'
+      - '/en-gb/inspiration-guide/fragments'
+      - '/en-gb/inspiration-guide/fragments/**'
+      - '/en-gb/inspiration-guide/articles'
+      - '/en-gb/inspiration-guide/articles/**'
+      - '/en-gb/inspiration-guide/category'
+      - '/en-gb/inspiration-guide/category/**'
+      - '/en-gb/inspiration-guide/tag'
+      - '/en-gb/inspiration-guide/tag/**'
+    target: /en-gb/inspiration-guide/seo-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  seoIndexFrFr:
+    include:
+      - '/fr-fr/inspiration-guide'
+      - '/fr-fr/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/fr-fr/inspiration-guide/'
+      - '/fr-fr/inspiration-guide/nav'
+      - '/fr-fr/inspiration-guide/footer'
+      - '/fr-fr/inspiration-guide/language-selector'
+      - '/fr-fr/inspiration-guide/fragments'
+      - '/fr-fr/inspiration-guide/fragments/**'
+      - '/fr-fr/inspiration-guide/articles'
+      - '/fr-fr/inspiration-guide/articles/**'
+      - '/fr-fr/inspiration-guide/category'
+      - '/fr-fr/inspiration-guide/category/**'
+      - '/fr-fr/inspiration-guide/tag'
+      - '/fr-fr/inspiration-guide/tag/**'
+    target: /fr-fr/inspiration-guide/seo-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  seoIndexDeDe:
+    include:
+      - '/de-de/inspiration-guide'
+      - '/de-de/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/de-de/inspiration-guide/'
+      - '/de-de/inspiration-guide/nav'
+      - '/de-de/inspiration-guide/footer'
+      - '/de-de/inspiration-guide/language-selector'
+      - '/de-de/inspiration-guide/fragments'
+      - '/de-de/inspiration-guide/fragments/**'
+      - '/de-de/inspiration-guide/articles'
+      - '/de-de/inspiration-guide/articles/**'
+      - '/de-de/inspiration-guide/category'
+      - '/de-de/inspiration-guide/category/**'
+      - '/de-de/inspiration-guide/tag'
+      - '/de-de/inspiration-guide/tag/**'
+    target: /de-de/inspiration-guide/seo-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+  seoIndexPtBr:
+    include:
+      - '/pt-br/inspiration-guide'
+      - '/pt-br/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/pt-br/inspiration-guide/'
+      - '/pt-br/inspiration-guide/nav'
+      - '/pt-br/inspiration-guide/footer'
+      - '/pt-br/inspiration-guide/language-selector'
+      - '/pt-br/inspiration-guide/fragments'
+      - '/pt-br/inspiration-guide/fragments/**'
+      - '/pt-br/inspiration-guide/articles'
+      - '/pt-br/inspiration-guide/articles/**'
+      - '/pt-br/inspiration-guide/category'
+      - '/pt-br/inspiration-guide/category/**'
+      - '/pt-br/inspiration-guide/tag'
+      - '/pt-br/inspiration-guide/tag/**'
+    target: /pt-br/inspiration-guide/seo-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
