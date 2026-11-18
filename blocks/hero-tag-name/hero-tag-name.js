@@ -57,10 +57,10 @@ function getPageTitle() {
 
 export default function decorate(block) {
   const rows = getSourceRows(block);
-  const levels = rows
+  const level = rows
     .map((row) => row.textContent?.trim().toLowerCase())
-    .filter((text) => isHeadingToken(text));
-  const headingTag = sanitizeHeading(propText(block, 'titleHeading') || levels[0], 'h2');
+    .find((text) => isHeadingToken(text));
+  const headingTag = sanitizeHeading(propText(block, 'titleHeading') || level, 'h2');
 
   const authored = propText(block, 'title')
     || rows.find((row) => {

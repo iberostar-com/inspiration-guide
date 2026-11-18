@@ -233,7 +233,7 @@ async function submitNewsletter(state) {
 }
 
 function bindEvents(state) {
-  state.form.addEventListener('submit', (event) => {
+  state.form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     if (state.isSubmitting) {
@@ -252,7 +252,7 @@ function bindEvents(state) {
       return;
     }
 
-    submitNewsletter(state);
+    await submitNewsletter(state);
   });
 }
 

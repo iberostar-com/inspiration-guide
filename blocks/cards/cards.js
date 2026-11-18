@@ -54,7 +54,7 @@ function decorateHighlight(block) {
     let linkDiv = null;
 
     children.forEach((div, idx) => {
-      const prop = div.getAttribute('data-aue-prop') || div.querySelector('[data-aue-prop]')?.getAttribute('data-aue-prop');
+      const prop = div.dataset.aueProp || div.querySelector('[data-aue-prop]')?.dataset.aueProp;
       if (['imageAlt', 'image_autoalt'].includes(prop)) return;
       const picture = div.querySelector('picture');
       if (picture && !imageDiv) {
@@ -151,7 +151,7 @@ function decorateOverlay(block) {
 
     // Extract image and text
     const picture = row.querySelector('picture');
-    const textContent = row.textContent?.split('\n').filter((t) => !t.includes('png') && !t.includes('jpg'))[0] || '';
+    const textContent = row.textContent?.split('\n').find((t) => !t.includes('png') && !t.includes('jpg')) || '';
 
     if (picture) {
       const picWrapper = document.createElement('div');
@@ -219,7 +219,7 @@ function decorateBanner(block) {
 }
 
 export default async function decorate(block) {
-  const variant = block.getAttribute('data-variant') || 'highlight';
+  const variant = block.dataset.variant || 'highlight';
   const rows = [...block.children];
 
   if (variant === 'highlight' && rows.length === 0) {

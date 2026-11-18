@@ -86,7 +86,7 @@ function parseArticle(row, index) {
     publicationDate: textByProp(row, 'article_publicationDate'),
     readTime: textByProp(row, 'article_readTime'),
     title: textByProp(row, 'article_title'),
-    url: hrefByProp(row, 'article_url') || anchors[anchors.length - 1]?.href || '',
+    url: hrefByProp(row, 'article_url') || anchors.at(-1)?.href || '',
   };
 
   if (!article.title && !article.url && !article.image) return null;

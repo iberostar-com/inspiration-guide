@@ -37,7 +37,7 @@ function getCells(row) {
   while (
     content.children.length === 1
     && content.firstElementChild?.tagName === 'DIV'
-    && !content.firstElementChild.hasAttribute('data-aue-prop')
+    && !Object.hasOwn(content.firstElementChild.dataset, 'aueProp')
   ) {
     content = content.firstElementChild;
   }
@@ -138,7 +138,7 @@ function normalizeStars(value) {
     return clamp(floatValue);
   }
 
-  const digitsMatch = source.match(/\d+/);
+  const digitsMatch = /\d+/.exec(source);
   if (!digitsMatch) return 0;
 
   const parsed = Number.parseInt(digitsMatch[0], 10);
@@ -196,10 +196,10 @@ function observeAuthorChanges(block) {
   block.hotelGraphqlMiniCardObserver?.disconnect();
   if (!isAuthoringPage(block)) return;
 
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver(async () => {
     observer.disconnect();
     // eslint-disable-next-line no-use-before-define
-    decorate(block);
+    await decorate(block);
   });
 
   getSourceRows(block).forEach((row) => {

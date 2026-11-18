@@ -47,7 +47,7 @@ function normalizeFragmentRequestPath(path) {
     return normalizedPath;
   }
 
-  const fragmentMatch = normalizedPath.match(/^\/[a-z]{2}-[a-z]{2}\/(nav|footer)$/i);
+  const fragmentMatch = /^\/[a-z]{2}-[a-z]{2}\/(nav|footer)$/i.exec(normalizedPath);
   if (fragmentMatch) {
     const [, fragmentName] = fragmentMatch;
     return `${inspirationGuideRoot}/${fragmentName.toLowerCase()}`;

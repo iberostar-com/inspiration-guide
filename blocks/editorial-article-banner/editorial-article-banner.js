@@ -48,7 +48,7 @@ function getHrefValue(block, propName, legacyAttr = '') {
 
 function getLinkText(block) {
   const explicitLinkText = getPropElement(block, 'linkText')?.textContent?.trim()
-    || block.getAttribute('data-link-text')?.trim();
+    || block.dataset.linkText?.trim();
   if (explicitLinkText) return explicitLinkText;
 
   const linkField = getPropElement(block, 'link') || getPositionalField(block, 'link');

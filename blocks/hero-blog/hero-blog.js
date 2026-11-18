@@ -45,7 +45,7 @@ function getCellFromRow(row) {
   const cells = [...row.children];
 
   if (cells.length > 1) {
-    return cells[cells.length - 1];
+    return cells.at(-1);
   }
 
   return cells[0] || row;

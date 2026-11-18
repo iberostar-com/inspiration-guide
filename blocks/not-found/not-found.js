@@ -54,7 +54,7 @@ function getCell(row) {
 
 function getPropName(cell) {
   const prop = cell.matches('[data-aue-prop]') ? cell : cell.querySelector('[data-aue-prop]');
-  return prop?.getAttribute('data-aue-prop') || '';
+  return prop?.dataset.aueProp || '';
 }
 
 // Celda de cada campo. En el editor se identifican por data-aue-prop; en la entrega publicada
@@ -271,11 +271,12 @@ export default async function decorate(block) {
       || getText(authoredFields.imageAutoAlt)
       || (authoredImage ? authoredImage.alt : defaultImageAlt),
   );
+  const mediaHref = (authoredImage && authored?.href) || window.location.href;
   const media = image
     ? renderMedia(
       image,
       imageAlt,
-      authoredImage ? authored?.href || window.location.href : window.location.href,
+      mediaHref,
     )
     : null;
 

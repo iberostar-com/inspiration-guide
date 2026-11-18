@@ -99,7 +99,7 @@ function getTitleFallback() {
 }
 
 function getMetaFromDocument(doc, name) {
-  const attr = name && name.includes(':') ? 'property' : 'name';
+  const attr = name?.includes(':') ? 'property' : 'name';
   return [...doc.querySelectorAll(`meta[${attr}="${name}"]`)]
     .map((meta) => meta.content?.trim())
     .filter(Boolean)

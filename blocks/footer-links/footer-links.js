@@ -37,13 +37,13 @@ function getHrefFromField(field) {
  */
 function extractLinksFromAue(group) {
   const fieldEls = [...group.querySelectorAll('[data-aue-prop]')]
-    .filter((el) => [...LINK_FIELDS, 'linkNewTab'].includes(el.getAttribute('data-aue-prop')));
+    .filter((el) => [...LINK_FIELDS, 'linkNewTab'].includes(el.dataset.aueProp));
   if (!fieldEls.length) return [];
 
   const items = [];
   let current = null;
   fieldEls.forEach((el) => {
-    const name = el.getAttribute('data-aue-prop');
+    const name = el.dataset.aueProp;
     if (name === 'linkLabel') {
       current = {
         labelEl: el, urlEl: null, targetEl: null, newTabEl: null, nofollowEl: null,
