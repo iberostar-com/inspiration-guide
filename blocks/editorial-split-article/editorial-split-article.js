@@ -34,7 +34,7 @@ function decorateFigures(body) {
 
     const picture = img.closest('picture') || img;
     const paragraph = picture.closest('p');
-    const target = paragraph && paragraph.textContent.trim() === '' ? paragraph : picture;
+    const target = paragraph?.textContent.trim() === '' ? paragraph : picture;
     const caption = img.getAttribute('alt')?.trim() || '';
 
     const figure = document.createElement('figure');

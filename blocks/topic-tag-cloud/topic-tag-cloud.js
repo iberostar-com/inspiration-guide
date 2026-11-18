@@ -57,7 +57,7 @@ function getPositionalField(block, propName) {
   if (!row) return null;
 
   const cells = [...row.children];
-  return cells[cells.length - 1] || row;
+  return cells.at(-1) || row;
 }
 
 function getTextValue(block, propName, legacyAttr = '') {
@@ -92,15 +92,16 @@ function getAuthoredTags(block) {
   const tagsField = getPropElement(block, 'tags');
   if (tagsField) return getListValues(tagsField);
 
-  const legacyTags = block.getAttribute('data-tags');
-  if (legacyTags !== null) return parseTagList(legacyTags);
+  const legacyTags = block.dataset.tags;
+  if (legacyTags !== undefined) return parseTagList(legacyTags);
 
-  const hasLegacyConfig = block.hasAttribute('data-title')
-    || block.hasAttribute('data-use-article-tags');
+  const hasLegacyConfig = Object.hasOwn(block.dataset, 'title')
+    || Object.hasOwn(block.dataset, 'useArticleTags');
   const rows = getSourceRows(block);
+  const tagsRowIndex = rows.length >= 4 ? FIELD_POSITIONS.tags : 2;
   const positionalField = hasLegacyConfig
     ? rows[0]
-    : rows[rows.length >= 4 ? FIELD_POSITIONS.tags : 2];
+    : rows[tagsRowIndex];
 
   return getListValues(positionalField);
 }
@@ -109,8 +110,8 @@ function getTagParentPage(block) {
   const prop = getPropElement(block, 'tagParentPage');
   if (prop) return getHrefValue(prop);
 
-  const legacyValue = block.getAttribute('data-tag-parent-page');
-  if (legacyValue !== null) return legacyValue.trim();
+  const legacyValue = block.dataset.tagParentPage;
+  if (legacyValue !== undefined) return legacyValue.trim();
 
   const rows = getSourceRows(block);
   return rows.length >= 4 ? getHrefValue(rows[FIELD_POSITIONS.tagParentPage]) : '';

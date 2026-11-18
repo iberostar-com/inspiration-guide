@@ -55,7 +55,8 @@ function cellText(cell) {
 
 function createIcon(name, extra) {
   const icon = document.createElement('i');
-  icon.className = `ibh-icon-${name}${extra ? ` ${extra}` : ''}`;
+  icon.className = `ibh-icon-${name}`;
+  if (extra) icon.className += ` ${extra}`;
   icon.setAttribute('aria-hidden', 'true');
   return icon;
 }
@@ -192,7 +193,7 @@ function setupHideOnScroll(navWrapper, nav) {
 
   const headerHeight = () => {
     const { height } = navWrapper.getBoundingClientRect();
-    return height > 0 ? height : 0;
+    return Math.max(height, 0);
   };
 
   const isFrozen = () => document.body.classList.contains('nav-open')

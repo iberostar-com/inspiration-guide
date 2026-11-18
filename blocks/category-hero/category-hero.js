@@ -27,7 +27,7 @@ function getFieldElement(block, propName, fallbackIndex = -1) {
   if (!row) return null;
 
   const cells = [...row.children];
-  if (cells.length > 1) return cells[cells.length - 1];
+  if (cells.length > 1) return cells.at(-1);
   return cells[0] || row;
 }
 
@@ -43,7 +43,10 @@ function getHrefValueFromElement(element) {
 }
 
 function labelFromHref(href) {
-  const segment = `${href || ''}`.replace(/(^\/+|\/+$|(\.(html|plain\.html))$)/g, '').split('/').filter(Boolean).pop() || '';
+  const segment = `${href || ''}`
+    .replace(/\.(?:plain\.)?html$/, '')
+    .split('/')
+    .findLast(Boolean) || '';
   return tagTitle(decodeURIComponent(segment));
 }
 
@@ -222,7 +225,7 @@ export default async function decorate(block) {
   if (subcategorySection) {
     content.append(subcategorySection);
     // Non-blocking: update link text with actual page titles after render
-    enhanceSubcategoryTitles(subcategorySection);
+    enhanceSubcategoryTitles(subcategorySection).catch(() => null);
   }
 
   if (description?.textContent?.trim()) {

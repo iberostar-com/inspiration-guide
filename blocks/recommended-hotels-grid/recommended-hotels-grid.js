@@ -80,7 +80,7 @@ function getConfigField(block, propName, legacyAttr) {
   if (propName === 'gridCta_linkTarget') row = ctaRow || rows[4] || rows[2];
 
   const cells = getCells(row);
-  return cells[cells.length - 1] || null;
+  return cells.at(-1) || null;
 }
 
 function getConfigValue(block, propName, legacyAttr) {
@@ -415,7 +415,7 @@ export default async function decorate(block) {
     existing.querySelectorAll('.recommended-hotels-grid-source').forEach((row) => {
       row.classList.remove('recommended-hotels-grid-source');
       row.removeAttribute('aria-hidden');
-      block.insertBefore(row, existing);
+      existing.before(row);
     });
     existing.remove();
   }

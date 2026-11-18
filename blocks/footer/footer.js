@@ -8,7 +8,7 @@ function isLocalDev() {
 }
 
 function getLocalFooterMockPath() {
-  const [, locale] = window.location.pathname.match(/^\/([a-z]{2}-[a-z]{2})(?:\/|$)/i) || [];
+  const [, locale] = /^\/([a-z]{2}-[a-z]{2})(?:\/|$)/i.exec(window.location.pathname) || [];
   if (locale) {
     return `/drafts/${locale.toLowerCase()}/inspiration-guide/footer`;
   }
@@ -25,17 +25,12 @@ async function loadFooterFragment() {
     ? [getLocalFooterMockPath(), '/drafts/inspiration-guide/footer', primaryPath, DEFAULT_FOOTER_PATH]
     : [primaryPath, DEFAULT_FOOTER_PATH];
 
-  for (let i = 0; i < fallbackPaths.length; i += 1) {
-    const path = fallbackPaths[i];
-    // eslint-disable-next-line no-await-in-loop
-    const fragment = await loadFragment(path);
-
-    if (fragment) {
-      return fragment;
-    }
-  }
-
-  return null;
+  return fallbackPaths.reduce(
+    (fragmentPromise, path) => fragmentPromise.then((fragment) => (
+      fragment || loadFragment(path)
+    )),
+    Promise.resolve(null),
+  );
 }
 
 function decorateFooterSections(footer) {
@@ -99,25 +94,27 @@ function decorateFooterSections(footer) {
   });
 }
 
+async function hydrateFooterFragment(fragmentBlock) {
+  if (fragmentBlock.dataset.blockStatus === 'loaded') return;
+
+  const link = fragmentBlock.querySelector('a[href]');
+  const path = link?.getAttribute('href');
+
+  if (!path) return;
+
+  const fragment = await loadFragment(path);
+
+  if (fragment) {
+    fragmentBlock.replaceChildren(...fragment.childNodes);
+  }
+}
+
 async function hydrateFooterFragments(footer) {
   const fragmentBlocks = [...footer.querySelectorAll('.fragment')];
-
-  for (let i = 0; i < fragmentBlocks.length; i += 1) {
-    const fragmentBlock = fragmentBlocks[i];
-    if (fragmentBlock.getAttribute('data-block-status') !== 'loaded') {
-      const link = fragmentBlock.querySelector('a[href]');
-      const path = link?.getAttribute('href');
-
-      if (path) {
-        // eslint-disable-next-line no-await-in-loop
-        const fragment = await loadFragment(path);
-
-        if (fragment) {
-          fragmentBlock.replaceChildren(...fragment.childNodes);
-        }
-      }
-    }
-  }
+  return fragmentBlocks.reduce(
+    (hydration, fragmentBlock) => hydration.then(() => hydrateFooterFragment(fragmentBlock)),
+    Promise.resolve(),
+  );
 }
 
 export default async function decorate(block) {
