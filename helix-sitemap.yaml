@@ -1,36 +1,32 @@
-
+# One sitemap per market. Sources are the dedicated seoIndex* indices in
+# helix-query.yaml (indexable pages only). URLs use cdn.prod.host of each site.
+# Root-level `index` lets AEM publish /sitemap-index.xml (host = cdn.prod.host).
 sitemaps:
   inspiration-guide:
     lastmod: YYYY-MM-DD
-
     languages:
       es-es:
-        source: /es-es/inspiration-guide/articles-index.json
+        source: /es-es/inspiration-guide/seo-index.json
         destination: /es-es/inspiration-guide/sitemap.xml
         hreflang: es-ES
-
       en-us:
-        source: /en-us/inspiration-guide/articles-index.json
+        source: /en-us/inspiration-guide/seo-index.json
         destination: /en-us/inspiration-guide/sitemap.xml
         hreflang: en-US
-
       en-gb:
-        source: /en-gb/inspiration-guide/articles-index.json
+        source: /en-gb/inspiration-guide/seo-index.json
         destination: /en-gb/inspiration-guide/sitemap.xml
         hreflang: en-GB
-
       fr-fr:
-        source: /fr-fr/inspiration-guide/articles-index.json
+        source: /fr-fr/inspiration-guide/seo-index.json
         destination: /fr-fr/inspiration-guide/sitemap.xml
         hreflang: fr-FR
-
       de-de:
-        source: /de-de/inspiration-guide/articles-index.json
+        source: /de-de/inspiration-guide/seo-index.json
         destination: /de-de/inspiration-guide/sitemap.xml
         hreflang: de-DE
-
       pt-br:
-        source: /pt-br/inspiration-guide/articles-index.json
+        source: /pt-br/inspiration-guide/seo-index.json
         destination: /pt-br/inspiration-guide/sitemap.xml
         hreflang: pt-BR
 
