@@ -1,0 +1,237 @@
+{
+  "aemTierType": [
+    "delivery"
+  ],
+  "filterSchema": [
+    {
+      "header": "File Type",
+      "groupKey": "FileTypeGroup",
+      "fields": [
+        {
+          "element": "checkbox",
+          "name": "type",
+          "orientation": "vertical",
+          "defaultValue": [
+            "image/*"
+          ],
+          "options": [
+            {
+              "label": "Images",
+              "value": "image/*"
+            },
+            {
+              "label": "Documents",
+              "value": "text/*,application/*"
+            },
+            {
+              "label": "Video",
+              "value": "video/*"
+            },
+            {
+              "label": "Audio",
+              "value": "audio/*"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "header": "MIME Type",
+      "groupKey": "MimeTypeGroup",
+      "fields": [
+        {
+          "element": "checkbox",
+          "name": "property=dc:format=",
+          "columns": 3,
+          "options": [
+            {
+              "label": "JPG",
+              "value": "image/jpeg"
+            },
+            {
+              "label": "PNG",
+              "value": "image/png"
+            },
+            {
+              "label": "TIFF",
+              "value": "image/tiff"
+            },
+            {
+              "label": "GIF",
+              "value": "image/gif"
+            },
+            {
+              "label": "WEBP",
+              "value": "image/webp"
+            },
+            {
+              "label": "SVG",
+              "value": "image/svg+xml"
+            },
+            {
+              "label": "MP4",
+              "value": "video/mp4"
+            },
+            {
+              "label": "PDF",
+              "value": "application/pdf"
+            },
+            {
+              "label": "PPTX",
+              "value": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            },
+            {
+              "label": "DOCX",
+              "value": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "label": "XLSX",
+              "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            },
+            {
+              "label": "ZIP",
+              "value": "application/zip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "header": "Image Size",
+      "groupKey": "SizeGroup",
+      "fields": [
+        {
+          "element": "Number",
+          "name": "property=tiff:imageWidth",
+          "range": true,
+          "quiet": true,
+          "label": "Width",
+          "minLabel": "Width Min",
+          "maxLabel": "Width Max",
+          "hideArrows": false,
+          "columns": 2
+        },
+        {
+          "element": "Number",
+          "name": "property=tiff:imageHeight",
+          "range": true,
+          "quiet": true,
+          "label": "Height",
+          "minLabel": "Height Min",
+          "maxLabel": "Height Max",
+          "hideArrows": false,
+          "columns": 2
+        }
+      ]
+    },
+    {
+      "header": "File Size",
+      "groupKey": "FileSizeGroup",
+      "fields": [
+        {
+          "element": "Number",
+          "name": "property=repo:size",
+          "range": true,
+          "quiet": true,
+          "label": "File Size",
+          "minLabel": "File Size Min",
+          "maxLabel": "File Size Max",
+          "hideArrows": false,
+          "columns": 2
+        }
+      ]
+    },
+    {
+      "header": "Expiration Status",
+      "groupKey": "ExpirationGroup",
+      "fields": [
+        {
+          "element": "checkbox",
+          "name": "expiredAsset",
+          "orientation": "horizontal",
+          "columns": 2,
+          "options": [
+            {
+              "label": "Expired",
+              "value": "expired"
+            }
+          ]
+        },
+        {
+          "element": "DateRange",
+          "name": "property=pur:expirationDate",
+          "position": "top",
+          "label": "Expiration Duration",
+          "orientation": "horizontal"
+        }
+      ]
+    },
+    {
+      "header": "Derechos de uso",
+      "groupKey": "UsageRightsGroup",
+      "fields": [
+        {
+          "element": "checkbox",
+          "name": "metadata.embedded.iberostar:usageRights",
+          "options": [
+            {
+              "label": "Uso libre global",
+              "value": "uso libre global"
+            },
+            {
+              "label": "Uso registrado por contrato",
+              "value": "uso registrado"
+            },
+            {
+              "label": "Uso interno",
+              "value": "uso interno"
+            },
+            {
+              "label": "Requiere atribución",
+              "value": "requiere atribución"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "header": "Idioma",
+      "groupKey": "LanguageGroup",
+      "fields": [
+        {
+          "element": "checkbox",
+          "name": "metadata.embedded.dc:language",
+          "defaultValue": [
+            "es_es"
+          ],
+          "options": [
+            {
+              "label": "Español",
+              "value": "es_es"
+            },
+            {
+              "label": "Inglés (UK)",
+              "value": "en_gb"
+            },
+            {
+              "label": "Inglés (US)",
+              "value": "en_us"
+            },
+            {
+              "label": "Alemán",
+              "value": "de_de"
+            },
+            {
+              "label": "Francés",
+              "value": "fr_fr"
+            },
+            {
+              "label": "Portugués",
+              "value": "pt_br"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

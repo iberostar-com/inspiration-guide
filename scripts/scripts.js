@@ -13,6 +13,7 @@ import {
 import { decorateRichtext } from './editor-support-rte.js';
 import { decoratePageLinks } from './iberostar/page-links.js';
 import decorateHreflang from './iberostar/hreflang.js';
+import decorateDynamicMediaLinks from './iberostar/dynamic-media-links.js';
 import { getContentLocale } from './iberostar/date-format.js';
 
 /**
@@ -260,6 +261,7 @@ function initArticleSidebarAlignment(main) {
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  decorateDynamicMediaLinks(main);
   decorateIcons(main);
   decorateRichtext(main);
   buildAutoBlocks(main);
