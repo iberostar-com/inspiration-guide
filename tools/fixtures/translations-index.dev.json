@@ -1,0 +1,976 @@
+{
+  "total": 120,
+  "offset": 0,
+  "limit": 120,
+  "data": [
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/destinations",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/destinos",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/destinations",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/destinations/majorca",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/destinos/mallorca",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/destinations/majorca",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/destinations/majorca/hidden-coves",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/destinos/mallorca/calas-escondidas",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/destinations/majorca/hidden-coves",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/destinations/majorca/northern-beaches",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/destinos/mallorca/playas-del-norte",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/destinations/majorca/northern-beaches",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/destinations/tenerife-island",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/destinos/tenerife",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/destinations/tenerife-island",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/destinations/tenerife-island/teide-at-sunrise",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/destinos/tenerife/teide-al-amanecer",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/destinations/tenerife-island/teide-at-sunrise",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/experiences",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/experiencias",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/experiences",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/experiences/adventure",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/experiencias/aventura",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/experiences/adventure",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/experiences/adventure/diving-in-the-mediterranean",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/experiencias/aventura/buceo-en-el-mediterraneo",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/experiences/adventure/diving-in-the-mediterranean",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/experiences/gastronomy",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/experiencias/gastronomia",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/experiences/gastronomy",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/experiences/gastronomy/canarian-wines",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/experiencias/gastronomia/vinos-canarios",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/experiences/gastronomy/canarian-wines",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/travel-guides",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/guias-de-viaje",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/travel-guides",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/travel-guides/family-travel",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/guias-de-viaje/viajar-en-familia",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/travel-guides/family-travel",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-gb/inspiration-guide/sling-alias-publish-test/travel-guides/romantic-getaways",
+      "pageType": "",
+      "primaryLanguageUrl": "/en-gb/inspiration-guide/sling-alias-test-publicacion/guias-de-viaje/escapadas-romanticas",
+      "canonical": "https://aem-grsdev.iberostar.com/en-gb/inspiration-guide/sling-alias-publish-test/travel-guides/romantic-getaways",
+      "robots": "",
+      "lastModified": 1793718588
+    },
+    {
+      "path": "/en-us/inspiration-guide/article-alias",
+      "pageType": "default",
+      "primaryLanguageUrl": "/en-us/inspiration-guide/articles",
+      "canonical": "https://aem-grsdev.iberostar.com/en-us/inspiration-guide/article-alias",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/en-us/inspiration-guide/article-alias/eight-types-of-intelligence",
+      "pageType": "article",
+      "primaryLanguageUrl": "/en-us/inspiration-guide/articles/ocho-tipos-de-inteligencia",
+      "canonical": "https://aem-grsdev.iberostar.com/en-us/inspiration-guide/article-alias/eight-types-of-intelligence",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide",
+      "pageType": "home",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/10-platos-tipicos-de-la-gastronomia-de-brasil",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/10-platos-tipicos-de-la-gastronomia-de-brasil",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/100-datos-curiosos-que-nadie-sabe",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/100-datos-curiosos-que-nadie-sabe",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/12-razones-para-visitar-la-catedral-de-palma-de-mallorca",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/12-razones-para-visitar-la-catedral-de-palma-de-mallorca",
+      "robots": "",
+      "lastModified": 1792598515
+    },
+    {
+      "path": "/es-es/inspiration-guide/12-razones-visitar-catedral-palma-de-mallorca",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/12-razones-visitar-catedral-palma-de-mallorca",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/a-que-suenan-tus-vacaciones",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/a-que-suenan-tus-vacaciones",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/andalucia-a-tu-ritmo-ruta-perfecta-entre-historia-playa-y-sierra",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/andalucia-a-tu-ritmo-ruta-perfecta-entre-historia-playa-y-sierra",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/animales-marinos-raros",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/animales-marinos-raros",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/arte-en-mallorca",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/arte-en-mallorca",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/articles",
+      "pageType": "default",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/articles",
+      "robots": "",
+      "lastModified": 1792598515
+    },
+    {
+      "path": "/es-es/inspiration-guide/articles/article-developer",
+      "pageType": "",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/articles/article-developer",
+      "robots": "",
+      "lastModified": 1783505878
+    },
+    {
+      "path": "/es-es/inspiration-guide/articles/escapada-romantica-en-ibiza-poc",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/articles/escapada-romantica-en-ibiza-poc",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/articles/ruta-gastronomica-por-algarve-poc",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/articles/ruta-gastronomica-por-algarve-poc",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/articles/senderismo-en-tenerife-poc",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/articles/senderismo-en-tenerife-poc",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/articles/todo-sobre-playa-de-muro-poc",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/articles/todo-sobre-playa-de-muro-poc",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/aruba-sumergete-en-un-oasis-de-inspiracion",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/aruba-sumergete-en-un-oasis-de-inspiracion",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/asi-viajaban-las-estrellas",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/asi-viajaban-las-estrellas",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/buena-vida-maya-relax-mexico",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/buena-vida-maya-relax-mexico",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/cadiz-en-el-momento-perfecto-descubre-cuando-la-magia-del-sur-brilla-mas-fuerte",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/cadiz-en-el-momento-perfecto-descubre-cuando-la-magia-del-sur-brilla-mas-fuerte",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/category/destinos",
+      "pageType": "category",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/category/destinos",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/comida-tipica-de-cadiz",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/comida-tipica-de-cadiz",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/comida-tipica-dominicana-guia-completa",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/comida-tipica-dominicana-guia-completa",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/comidas-mundo-desayuna-todo-mundo",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/comidas-mundo-desayuna-todo-mundo",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/como-econcierge-cambio-mejoro-vacaciones-apps-viaje",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/como-econcierge-cambio-mejoro-vacaciones-apps-viaje",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/como-hacer-un-arbol-de-navidad-con-materiales-sostenibles",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/como-hacer-un-arbol-de-navidad-con-materiales-sostenibles",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/como-organizar-picnic-playa",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/como-organizar-picnic-playa",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/como-organizar-un-viaje-con-amigos",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/como-organizar-un-viaje-con-amigos",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/costumbres-y-tradiciones-de-mexico",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/costumbres-y-tradiciones-de-mexico",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/debes-visitar-tunez-menos-vez-vida",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/debes-visitar-tunez-menos-vez-vida",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/descubre-mejores-rincones-tenerife-practicando-paddle-surf",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/descubre-mejores-rincones-tenerife-practicando-paddle-surf",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/destinos",
+      "pageType": "category",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/destinos",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/destinos/islas-baleares",
+      "pageType": "category",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/destinos/islas-baleares",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/distritos-slow-food-mejores-destinos-viajeros-eco-foodies",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/distritos-slow-food-mejores-destinos-viajeros-eco-foodies",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/donde-ir-de-vacaciones-en-pareja",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/donde-ir-de-vacaciones-en-pareja",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/escapada-romantica-en-ibiza",
+      "pageType": "article",
+      "primaryLanguageUrl": "/es-es/inspiration-guide/escapada-romantica-en-ibiza-poc",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/escapada-romantica-en-ibiza",
+      "robots": "",
+      "lastModified": 1792598515
+    },
+    {
+      "path": "/es-es/inspiration-guide/escapadas-con-amigos",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/escapadas-con-amigos",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/experiencias-exclusivas-triunfando-lisboa-turismo-lujo-portugal",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/experiencias-exclusivas-triunfando-lisboa-turismo-lujo-portugal",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/guia-de-marrakech-en-3-dias",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/guia-de-marrakech-en-3-dias",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/hinojo-caramelizado-con-requeson-de-cabra",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/hinojo-caramelizado-con-requeson-de-cabra",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/hoteles-con-jacuzzi-privado-en-la-habitacion",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/hoteles-con-jacuzzi-privado-en-la-habitacion",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/hoteles-parques-acuaticos-espana",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/hoteles-parques-acuaticos-espana",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/hoteles-tranquilos-de-baleares",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/hoteles-tranquilos-de-baleares",
+      "robots": "",
+      "lastModified": 1792598515
+    },
+    {
+      "path": "/es-es/inspiration-guide/ibiza-insolita-explora-el-lado-mas-sorprendente-de-la-isla",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/ibiza-insolita-explora-el-lado-mas-sorprendente-de-la-isla",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/ideas-para-disfrutar-del-deporte-en-mallorca",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/ideas-para-disfrutar-del-deporte-en-mallorca",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/la-comida-de-la-felicidad",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/la-comida-de-la-felicidad",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/la-piramide-de-chichen-itza",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/la-piramide-de-chichen-itza",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/las-mejores-playas-de-fuerteventura",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/las-mejores-playas-de-fuerteventura",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/lisboa-coche-mejores-road-trips-desde-lisboa",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/lisboa-coche-mejores-road-trips-desde-lisboa",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/lisboa-en-3-dias-lo-que-no-te-puedes-perder",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/lisboa-en-3-dias-lo-que-no-te-puedes-perder",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/los-manglares-un-ecosistema-prodigioso",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/los-manglares-un-ecosistema-prodigioso",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/los-mejores-beach-clubs-de-mallorca-e-ibiza",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/los-mejores-beach-clubs-de-mallorca-e-ibiza",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/los-mejores-sitios-de-buceo-en-mallorca",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/los-mejores-sitios-de-buceo-en-mallorca",
+      "robots": "",
+      "lastModified": 1792598515
+    },
+    {
+      "path": "/es-es/inspiration-guide/lujo-esto-como-armonizar-champagne-mar",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/lujo-esto-como-armonizar-champagne-mar",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/mallorca",
+      "pageType": "tag",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/mallorca",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/es-es/inspiration-guide/mallorca-isla-comersela-cocina-mallorquina",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/mallorca-isla-comersela-cocina-mallorquina",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/mejores-destinos-golf-tres-continentes-diferentes",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/mejores-destinos-golf-tres-continentes-diferentes",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/mejores-trucos-mindfulness-ninos-vacaciones",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/mejores-trucos-mindfulness-ninos-vacaciones",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/miami-festin-tropical-arte-turismo-cultural-florida",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/miami-festin-tropical-arte-turismo-cultural-florida",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/ocho-platos-raw-mexicanos-imprescindibles",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/ocho-platos-raw-mexicanos-imprescindibles",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/ocho-tipos-de-inteligencia",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/ocho-tipos-de-inteligencia",
+      "robots": "",
+      "lastModified": 1794570980
+    },
+    {
+      "path": "/es-es/inspiration-guide/page-test-tag",
+      "pageType": "tag",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/page-test-tag",
+      "robots": "",
+      "lastModified": 1792598686
+    },
+    {
+      "path": "/es-es/inspiration-guide/piscinas-naturales-lanzarote",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/piscinas-naturales-lanzarote",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/planes-romanticos-para-cada-epoca-del-ano",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/planes-romanticos-para-cada-epoca-del-ano",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/playas-imprescindibles-santa-eulalia-vacaciones-ibiza",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/playas-imprescindibles-santa-eulalia-vacaciones-ibiza",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/por-que-mexico-es-el-paraiso-para-tus-vacaciones-familiares",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/por-que-mexico-es-el-paraiso-para-tus-vacaciones-familiares",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/por-que-tienes-hacer-deporte-bajo-agua-deportes-acuaticos",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/por-que-tienes-hacer-deporte-bajo-agua-deportes-acuaticos",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/primera-vez-todo-incluido",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/primera-vez-todo-incluido",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/que-leer-en-vacaciones",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/que-leer-en-vacaciones",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/que-tener-en-cuenta-para-viajar-a-riviera-nayarit",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/que-tener-en-cuenta-para-viajar-a-riviera-nayarit",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/que-ver-en-malaga-en-dos-dias",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/que-ver-en-malaga-en-dos-dias",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/receta-brick-huevo-tunecino-gastronomia-arabe",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/receta-brick-huevo-tunecino-gastronomia-arabe",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/receta-guacamole",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/receta-guacamole",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/receta-tajine-cordero-prueba-clasico-cocina-marroqui",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/receta-tajine-cordero-prueba-clasico-cocina-marroqui",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/recetas-sanas-poke-bowl-plato-exotico-conquistado-mundo",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/recetas-sanas-poke-bowl-plato-exotico-conquistado-mundo",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/restaurantes-de-malaga",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/restaurantes-de-malaga",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/riviera-nayarit-idilio-surf-golf-deportes-mexico",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/riviera-nayarit-idilio-surf-golf-deportes-mexico",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/rollitos-frescos-de-verduras-y-seitan-con-salsa-nuoc-cham",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/rollitos-frescos-de-verduras-y-seitan-con-salsa-nuoc-cham",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/ruta-gastronomica-por-algarve",
+      "pageType": "article",
+      "primaryLanguageUrl": "/es-es/inspiration-guide/ruta-gastronomica-por-algarve-poc",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/ruta-gastronomica-por-algarve",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/salvador-de-bahia",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/salvador-de-bahia",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/senderismo-en-tenerife",
+      "pageType": "article",
+      "primaryLanguageUrl": "/es-es/inspiration-guide/senderismo-en-tenerife-poc",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/senderismo-en-tenerife",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/tendencias-turismo-caribe-viajeros-siglo-xxi",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/tendencias-turismo-caribe-viajeros-siglo-xxi",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/tequila-vs-mezcal",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/tequila-vs-mezcal",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/test-adobe",
+      "pageType": "",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/test-adobe",
+      "robots": "",
+      "lastModified": 1783413616
+    },
+    {
+      "path": "/es-es/inspiration-guide/test-donde-celebrar-boda-perfecta-caribe-casarse-forma-original",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/test-donde-celebrar-boda-perfecta-caribe-casarse-forma-original",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/tipos-de-pizzas",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/tipos-de-pizzas",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/todo-lo-que-debes-saber-sobre-las-tortugas-de-mar",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/todo-lo-que-debes-saber-sobre-las-tortugas-de-mar",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/todo-sobre-la-playa-de-muro-descubre-mallorca",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/todo-sobre-la-playa-de-muro-descubre-mallorca",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/todo-sobre-playa-de-muro",
+      "pageType": "article",
+      "primaryLanguageUrl": "/es-es/inspiration-guide/todo-sobre-playa-de-muro-poc",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/todo-sobre-playa-de-muro",
+      "robots": "",
+      "lastModified": 1792598515
+    },
+    {
+      "path": "/es-es/inspiration-guide/trucos-boda-playa-perfecta",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/trucos-boda-playa-perfecta",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/turismo-activo-senderismo-vacaciones-placer-caminar",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/turismo-activo-senderismo-vacaciones-placer-caminar",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/turismo-cultura-ocio-lisboa-novedades-ciudad-no-descansa",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/turismo-cultura-ocio-lisboa-novedades-ciudad-no-descansa",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/turismo-lujo-miami-exquisito",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/turismo-lujo-miami-exquisito",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/turismo-regenerativo",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/turismo-regenerativo",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/turismo-sostenible-principales-tendencias-sostenibilidad-hotelera",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/turismo-sostenible-principales-tendencias-sostenibilidad-hotelera",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/vacaciones-activas-hacer-ejercicio-mejora-mucho-vacaciones",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/vacaciones-activas-hacer-ejercicio-mejora-mucho-vacaciones",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/vacaciones-pelicula",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/vacaciones-pelicula",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/vacaciones-romanticas-aruba",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/vacaciones-romanticas-aruba",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/viaja-al-ritmo-del-caribe-descubre-aruba-todo-el-ano",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/viaja-al-ritmo-del-caribe-descubre-aruba-todo-el-ano",
+      "robots": "",
+      "lastModified": 1792598517
+    },
+    {
+      "path": "/es-es/inspiration-guide/viaje-miami-miami-tres-dias-apasionantes",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/viaje-miami-miami-tres-dias-apasionantes",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/es-es/inspiration-guide/viajes-inspirados-en-el-mindfulness-como-vivir-el-momento-durante-tus-vacaciones",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/es-es/inspiration-guide/viajes-inspirados-en-el-mindfulness-como-vivir-el-momento-durante-tus-vacaciones",
+      "robots": "",
+      "lastModified": 1792598516
+    },
+    {
+      "path": "/pt-br/inspiration-guide/articles/10-platos-tipicos-de-la-gastronomia-de-brasil",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/pt-br/inspiration-guide/articles/10-platos-tipicos-de-la-gastronomia-de-brasil",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/pt-br/inspiration-guide/articles/100-datos-curiosos-que-nadie-sabe",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/pt-br/inspiration-guide/articles/100-datos-curiosos-que-nadie-sabe",
+      "robots": "",
+      "lastModified": 1792598450
+    },
+    {
+      "path": "/pt-br/inspiration-guide/articles/ocho-tipos-de-inteligencia",
+      "pageType": "article",
+      "primaryLanguageUrl": "",
+      "canonical": "https://aem-grsdev.iberostar.com/pt-br/inspiration-guide/articles/ocho-tipos-de-inteligencia",
+      "robots": "",
+      "lastModified": 1792598450
+    }
+  ],
+  "columns": [
+    "path",
+    "pageType",
+    "primaryLanguageUrl",
+    "canonical",
+    "robots",
+    "lastModified"
+  ],
+  ":type": "sheet"
+}

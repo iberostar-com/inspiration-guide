@@ -5,16 +5,16 @@ DEV implementation is approved; production deployment is not. Each phase is inde
 ## 1. Phase 1: Translation index and identity normalization
 
 - [ ] 1.1 Add the dedicated translation index to `helix-query.yaml` (public `path`, `pageType`, raw `primaryLanguageUrl`, `canonical`, `robots`, `lastModified`; six locale trees; exclude JSON, 404, nav, footer, language-selector, fragments) without changing existing indexes; verify with `npm run lint` and by reading the DEV index output once synced.
-- [ ] 1.2 Implement identity normalization (source selection, locale and structural-folder removal, page-type scoping, malformed-source handling) as pure, side-effect-free code and test it: alias and structural variants, flattened versus `/articles/`, same node name under different parents, article versus category collisions, and unusable `primary-language-url`.
-- [ ] 1.3 Implement public-URL selection as one isolated rule and test it: alias plus structural coexistence, duplicate index records, several non-structural entries (ambiguous), and no use of canonical equality.
-- [ ] 1.4 Test structural-only locales: a single published PT-BR-style structural entry resolves as verified, with no dependency on sitemap presence.
+- [x] 1.2 Implement identity normalization (source selection, locale and structural-folder removal, page-type scoping, malformed-source handling) as pure, side-effect-free code and test it: alias and structural variants, flattened versus `/articles/`, same node name under different parents, article versus category collisions, and unusable `primary-language-url`.
+- [x] 1.3 Implement public-URL selection as one isolated rule and test it: alias plus structural coexistence, duplicate index records, several non-structural entries (ambiguous), and no use of canonical equality.
+- [x] 1.4 Test structural-only locales: a single published PT-BR-style structural entry resolves as verified, with no dependency on sitemap presence.
 
 ## 2. Phase 2: Shared resolver and caching
 
-- [ ] 2.1 Build the shared resolver returning lifecycle and per-locale `verified`, `missing`, `ambiguous` or `unknown` with public paths and absolute URLs; test different translated slugs, missing translations, ES to EN-US and EN-US to ES with the Riviera Maya URLs as fixtures, and the other locales.
-- [ ] 2.2 Implement complete pagination and the freshness guard (current page present and agreeing with its own metadata); test multi-page reads, truncated pages, absent current page, and index-lag cases as `unknown`.
-- [ ] 2.3 Implement the shared in-flight request and valid-only cache; test concurrent consumers (one request), no caching of failures, retry recovery, and that a missing locale is never concluded from a failed read.
-- [ ] 2.4 Test absolute URLs per environment (DEV, preproduction, production hosts, Author paths never exposed) and keep non-article behavior unchanged; run `npm run test:page-links` as a regression check.
+- [x] 2.1 Build the shared resolver returning lifecycle and per-locale `verified`, `missing`, `ambiguous` or `unknown` with public paths and absolute URLs; test different translated slugs, missing translations, ES to EN-US and EN-US to ES with the Riviera Maya URLs as fixtures, and the other locales.
+- [x] 2.2 Implement complete pagination and the freshness guard (current page present and agreeing with its own metadata); test multi-page reads, truncated pages, absent current page, and index-lag cases as `unknown`.
+- [x] 2.3 Implement the shared in-flight request and valid-only cache; test concurrent consumers (one request), no caching of failures, retry recovery, and that a missing locale is never concluded from a failed read.
+- [x] 2.4 Test absolute URLs per environment (DEV, preproduction, production hosts, Author paths never exposed) and keep non-article behavior unchanged; run `npm run test:page-links` as a regression check.
 
 ## 3. Phase 3: Language selector integration
 

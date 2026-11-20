@@ -14,6 +14,7 @@
     "lint": "npm run lint:js && npm run lint:css",
     "lint:fix": "npm run lint:js -- --fix && npm run lint:css -- --fix",
     "test:page-links": "node --experimental-vm-modules --test tools/page-links.test.mjs",
+    "test:translations": "node --experimental-vm-modules --test tools/translation-resolver.test.mjs",
     "test:asset-picker": "node --test tools/build/apply-custom-asset-picker.test.mjs",
     "build:json": "npm-run-all -p build:json:models build:json:definitions build:json:filters build:json:asset-picker",
     "build:json:models": "merge-json-cli -i \"models/_component-models.json\" -o \"component-models.json\" && node tools/build/apply-custom-asset-picker.mjs",

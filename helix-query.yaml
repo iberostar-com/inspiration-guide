@@ -683,3 +683,70 @@ indices:
       lastModified:
         select: none
         value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+
+  # Lightweight index used only to resolve translations of a page across locales
+  # (scripts/iberostar/translation-resolver.js). Values are stored raw: the identity is
+  # normalized in code. Structural folders (articles, category, tag) are intentionally NOT
+  # excluded here, because structural-only pages must still be resolvable.
+  translations:
+    include:
+      - '/es-es/inspiration-guide/**'
+      - '/en-us/inspiration-guide/**'
+      - '/en-gb/inspiration-guide/**'
+      - '/fr-fr/inspiration-guide/**'
+      - '/de-de/inspiration-guide/**'
+      - '/pt-br/inspiration-guide/**'
+    exclude:
+      - '/**.json'
+      - '/**/*.json'
+      - '/**/404'
+      - '/es-es/inspiration-guide/nav'
+      - '/es-es/inspiration-guide/footer'
+      - '/es-es/inspiration-guide/language-selector'
+      - '/es-es/inspiration-guide/fragments'
+      - '/es-es/inspiration-guide/fragments/**'
+      - '/en-us/inspiration-guide/nav'
+      - '/en-us/inspiration-guide/footer'
+      - '/en-us/inspiration-guide/language-selector'
+      - '/en-us/inspiration-guide/fragments'
+      - '/en-us/inspiration-guide/fragments/**'
+      - '/en-gb/inspiration-guide/nav'
+      - '/en-gb/inspiration-guide/footer'
+      - '/en-gb/inspiration-guide/language-selector'
+      - '/en-gb/inspiration-guide/fragments'
+      - '/en-gb/inspiration-guide/fragments/**'
+      - '/fr-fr/inspiration-guide/nav'
+      - '/fr-fr/inspiration-guide/footer'
+      - '/fr-fr/inspiration-guide/language-selector'
+      - '/fr-fr/inspiration-guide/fragments'
+      - '/fr-fr/inspiration-guide/fragments/**'
+      - '/de-de/inspiration-guide/nav'
+      - '/de-de/inspiration-guide/footer'
+      - '/de-de/inspiration-guide/language-selector'
+      - '/de-de/inspiration-guide/fragments'
+      - '/de-de/inspiration-guide/fragments/**'
+      - '/pt-br/inspiration-guide/nav'
+      - '/pt-br/inspiration-guide/footer'
+      - '/pt-br/inspiration-guide/language-selector'
+      - '/pt-br/inspiration-guide/fragments'
+      - '/pt-br/inspiration-guide/fragments/**'
+    target: /translations-index.json
+    properties:
+      path:
+        select: none
+        value: path
+      pageType:
+        select: head > meta[name="page-type"]
+        value: attribute(el, "content")
+      primaryLanguageUrl:
+        select: head > meta[name="primary-language-url"]
+        value: attribute(el, "content")
+      canonical:
+        select: head > link[rel="canonical"]
+        value: attribute(el, "href")
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
