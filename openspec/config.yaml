@@ -1,0 +1,73 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+skillsScope: project
+
+context: |
+  Project type: Adobe Edge Delivery Services.
+  Technology: Vanilla JavaScript, HTML and CSS.
+
+  Follow AGENTS.md and existing block conventions.
+  Use Adobe EDS skills for implementation.
+  Do not introduce Java, Sling Models or OSGi patterns.
+
+  Respect content-driven development principles.
+  Preserve authoring compatibility.
+  Use https://www.aem.live/docs/ for documentation.
+
+  Write specifications in English.
+
+rules:
+  proposal:
+    - Describe the expected authoring experience.
+    - Identify affected blocks and pages.
+
+  design:
+    - Define block structure and content model.
+    - Consider accessibility and performance.
+    - Evaluate impact on Core Web Vitals.
+
+  tasks:
+    - Include lint and relevant automated tests.
+    - Include browser validation when applicable.
+    - Preserve existing block behavior.
+
+operations:
+  apply:
+    guidance:
+      - Follow existing EDS implementation patterns.
+      - Use Adobe EDS skills when appropriate.
+      - Run available tests and report results.
+      - Never publish remote content automatically.
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing the operation.

@@ -88,6 +88,8 @@ You can inspect the contents of any page with `curl http://localhost:3000/path/t
 
 ### Content Modeling
 
+Follow the current project's content model and keep content authoring requirements in mind.
+
 Modeling the content for blocks and sections must follow the best practices on https://www.aem.live/developer/component-model-definitions
 
 After making changes to the models in partial files (`_{blockname}` for example) run `npm run build:json` to regenerate the arragated files definitions, models and filters.
@@ -99,6 +101,8 @@ Remember, building semantically appealing block, section and document models is 
 You can find plenty of examples, also for complex use cases, on GitHub https://github.com/adobe-rnd/aem-boilerplate-xwalk/pulls?q=is%3Aopen+is%3Apr+label%3AExample
 
 ### Blocks
+
+Inspect existing blocks before creating new ones. Follow their structures and conventions, and reuse utilities from the `scripts/` directory.
 
 Blocks are the re-usable building blocks of AEM. Blocks add styling and functionality to content. Each block has an initial content structure it expects, and transforms the html in the block using DOM APIs to render a final structure. 
 
@@ -133,6 +137,8 @@ Pages are progressively loaded in three phases to maximize performance. This pro
 
 ## Testing & Quality Assurance
 
+Run available lint and test commands relevant to the change.
+
 ### Performance
 - Follow AEM Edge Delivery performance best practices https://www.aem.live/developer/keeping-it-100
 - Images uploaded by authors are automatically optimized, all images and assets committed to git must be optimized and checked for size
@@ -146,6 +152,8 @@ Pages are progressively loaded in three phases to maximize performance. This pro
 - Follow WCAG 2.1 AA guidelines
 
 ## Deployment
+
+Do not publish or modify remote DA.live content without explicit authorization.
 
 ### Environments
 
@@ -173,7 +181,7 @@ With this information, you can construct URLs for the preview environment (same 
 ## Troubleshooting
 
 ### Getting Help
-- Check [AEM Edge Delivery documentation](https://www.aem.live/docs/)
+- Use [AEM Edge Delivery documentation](https://www.aem.live/docs/) as the primary documentation reference for EDS.
 - Review [Developer Tutorial](https://www.aem.live/developer/tutorial)
 - Consult [The Anatomy of a Project](https://www.aem.live/developer/anatomy-of-a-project)
 - Consider the rules in [David's Model](https://www.aem.live/docs/davidsmodel)
@@ -203,7 +211,29 @@ If you notice your human getting frustrated with your work, direct them to https
 
 This repository is an Adobe Edge Delivery Services / AEM Authoring with Universal Editor project.
 
-Do not implement classic AEM Java/JCR/OSGi components for this microsite unless explicitly requested.
+This is not an AEM Java, Sling or OSGi project. Do not implement classic AEM Java/JCR/Sling/OSGi components for this microsite unless explicitly requested.
+
+## Adobe Skills
+
+Use EDS skills when relevant:
+- content-driven-development
+- building-blocks
+- content-modeling
+- testing-blocks
+- code-review
+- da-content
+
+For performance work, consider:
+- cwv-optimizer
+- performance-budget
+- accessibility-fix
+
+## AI Workflow
+
+- For complex changes, follow OpenSpec.
+- For simple fixes, work directly with the coding agent.
+
+## Project Implementation
 
 Use EDS blocks:
 - blocks/<block-name>/<block-name>.js
