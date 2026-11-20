@@ -24,10 +24,10 @@ The system SHALL identify translations by the structural JCR identity: the unmod
 - **THEN** no `primary-language-url` value or meaning is modified.
 
 ### Requirement: Identity normalization
-The system SHALL remove the locale prefix and a leading structural folder (`articles`, `category`, `tag`), keep the remaining hierarchy and the page type, and SHALL NOT let different pages share an identity.
+The system SHALL remove the locale prefix and only the structural folder that belongs to the page type, keep all other hierarchy and the page type, and SHALL NOT let different JCR resources share an identity.
 
 #### Scenario: Structural variants match
-- **GIVEN** one page is flattened and another keeps `/articles/` for the same node
+- **GIVEN** one article is flattened and another keeps `/articles/` for the same node
 - **WHEN** identities are derived
 - **THEN** both normalize to the same identity.
 
@@ -36,29 +36,62 @@ The system SHALL remove the locale prefix and a leading structural folder (`arti
 - **WHEN** identities are derived
 - **THEN** they have different identities.
 
+#### Scenario: Other structural folders are hierarchy
+- **GIVEN** articles at `/articles/node`, `/category/node` and `/tag/node`
+- **WHEN** identities are derived
+- **THEN** only `/articles/node` and `/node` match, and a translation is never matched across the other folders.
+
 #### Scenario: Unusable identity source
-- **WHEN** an identity source is malformed or belongs to another locale
+- **WHEN** an identity source is malformed, untrusted, or belongs to another locale
 - **THEN** that entry is ambiguous and is not matched through its alias path.
 
 ### Requirement: Translation index
-A dedicated, lightweight translation index SHALL expose each page's public path, page type, raw `primary-language-url`, canonical URL, robots value and last-modified time for all supported locales, and consumers SHALL read it completely.
+A dedicated, lightweight translation index SHALL expose each page's public path, page type, raw `primary-language-url`, canonical URL, robots value and last-modified time for all supported locales, and consumers SHALL accept it only when it is provably complete and well formed.
 
 #### Scenario: Complete read
 - **GIVEN** the index spans several pages of results
 - **WHEN** it is read
 - **THEN** all pages are followed before any locale is declared missing.
 
-#### Scenario: Incomplete read
-- **WHEN** a page of results fails or is missing
-- **THEN** the result is incomplete and unfound locales are unknown, not missing.
+#### Scenario: Incomplete or inconsistent read
+- **WHEN** a page fails, is missing, repeats, overlaps, reports a wrong offset or oversize page, or the total or version changes mid-read
+- **THEN** the read is rejected and unfound locales are unknown, not missing.
+
+#### Scenario: Malformed rows
+- **WHEN** any row is not an object, has no site-relative path, or has a non-text field
+- **THEN** the whole dataset is rejected with a structured error and is not cached.
+
+#### Scenario: Time budget
+- **WHEN** the read exceeds the overall lookup time budget
+- **THEN** it stops and locales are unknown.
+
+### Requirement: Trusted URLs
+The system SHALL accept only site-relative public guide paths as navigation targets, SHALL accept absolute URLs only from the current environment's origins, and SHALL keep navigation paths separate from canonical SEO URLs.
+
+#### Scenario: External or unsafe path
+- **WHEN** an index path is external, protocol-relative, uses a script scheme or a backslash
+- **THEN** the dataset is rejected and nothing is verified from it.
+
+#### Scenario: Untrusted canonical
+- **WHEN** a canonical has another origin, another scheme or a non-guide path
+- **THEN** the navigation path is unaffected and the SEO URL uses the environment origin and indexed path with a warning.
 
 ### Requirement: Public URL selection
-When one identity has several entries in a locale, the system SHALL apply the verified public-URL policy, SHALL NOT use canonical-path equality to choose, and SHALL treat unresolved cases as ambiguous.
+When one identity has several entries in a locale, the system SHALL apply the verified public-URL policy, SHALL NOT use canonical-path equality to choose, SHALL merge structural and alias variants only with demonstrated evidence, and SHALL treat unresolved cases as ambiguous.
 
 #### Scenario: Structural and alias URLs coexist
-- **GIVEN** an alias entry and a structural entry share an identity in a locale
+- **GIVEN** an aliased entry whose `primary-language-url` relates it to a structural entry
 - **WHEN** the public URL is chosen
-- **THEN** the policy selects the public one, and the choice does not depend on canonical equality.
+- **THEN** the aliased public entry is selected, independent of canonical equality.
+
+#### Scenario: Unproven variants
+- **GIVEN** a flattened and a structural entry with no aliasing evidence
+- **WHEN** the public URL is chosen
+- **THEN** that locale is ambiguous.
+
+#### Scenario: Conflicting duplicates
+- **WHEN** records of one public path differ in identity, page type, canonical, robots or `primary-language-url`, or the path is claimed by two identities
+- **THEN** every affected locale is ambiguous, whatever the row order.
 
 #### Scenario: Unresolved duplicates
 - **WHEN** the policy cannot select exactly one entry
@@ -71,6 +104,14 @@ A single published, indexed entry in a locale SHALL be a verified translation ev
 - **GIVEN** a locale publishes an article only at its structural URL
 - **WHEN** translations are resolved
 - **THEN** that URL is returned as the verified translation.
+
+### Requirement: Navigation and SEO eligibility
+A published translation SHALL be navigable whether or not it is `noindex`; `noindex` SHALL only make it ineligible for SEO output such as alternate links, and SHALL NOT make it missing.
+
+#### Scenario: noindex translation
+- **GIVEN** a published translation whose robots value is `noindex`
+- **WHEN** translations are resolved
+- **THEN** the locale is verified for navigation and flagged not SEO-eligible.
 
 ### Requirement: Resolver states
 The shared resolver SHALL report each locale as exactly one of verified, missing, ambiguous or unknown, and SHALL declare missing only after a complete, fresh, successful read.
@@ -89,11 +130,15 @@ The shared resolver SHALL report each locale as exactly one of verified, missing
 - **THEN** other locales are unknown.
 
 ### Requirement: Shared resolution and caching
-Language selectors and hreflang SHALL use the same resolution and one shared in-flight request, and SHALL cache only valid complete results; transient failures SHALL NOT be cached as missing.
+Language selectors and hreflang SHALL use the same resolution and one shared in-flight request, including simultaneous forced refreshes, and SHALL cache only valid complete results; transient failures SHALL NOT be cached as missing.
 
 #### Scenario: Concurrent consumers
 - **WHEN** header and footer selectors and hreflang resolve together
 - **THEN** one request is made and all consumers receive identical states.
+
+#### Scenario: Simultaneous forced refreshes
+- **WHEN** several consumers force a refresh at the same time
+- **THEN** they share one request, and a failed refresh keeps the previous valid data.
 
 #### Scenario: Failure not cached
 - **GIVEN** a failed resolution
@@ -139,7 +184,7 @@ On a temporary lookup failure the selector SHALL keep the current page, show a n
 - **THEN** options show verified, missing or ambiguous states without a reload.
 
 ### Requirement: Alternate links
-Each article SHALL expose one absolute `rel="alternate"` link per verified locale, including itself, with `es-ES`, `en-US`, `en-GB`, `fr-FR`, `de-DE` and `pt-BR`, reciprocal across the translation set, without duplicates or entries for unverified locales, and using absolute URLs correct for the environment.
+Each article SHALL expose one absolute `rel="alternate"` link per verified, SEO-eligible locale, including itself, with `es-ES`, `en-US`, `en-GB`, `fr-FR`, `de-DE` and `pt-BR`, reciprocal across the translation set, without duplicates or entries for other locales, and using absolute URLs correct for the environment.
 
 #### Scenario: Reciprocal set
 - **GIVEN** three locales share an identity
@@ -149,6 +194,10 @@ Each article SHALL expose one absolute `rel="alternate"` link per verified local
 #### Scenario: Missing locale
 - **WHEN** a locale is missing, ambiguous or unknown
 - **THEN** no alternate is emitted for it.
+
+#### Scenario: noindex locale
+- **WHEN** a verified locale is `noindex`
+- **THEN** it remains navigable but no alternate is emitted for it.
 
 #### Scenario: Environment URLs
 - **WHEN** the page runs in DEV, preproduction or production

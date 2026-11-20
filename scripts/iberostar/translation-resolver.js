@@ -6,23 +6,29 @@
  * `verified`, `missing`, `ambiguous` or `unknown`.
  * Public URLs always come from the index, never from rewriting slugs or locale prefixes.
  *
- * One in-flight index read is shared by every consumer and only complete, valid reads are
- * cached; a transient failure is never cached and never turns into `missing`.
+ * Index data is only accepted when it is provably complete and well formed. One in-flight
+ * read is shared by every consumer (including forced refreshes) and only complete valid reads
+ * are cached; a transient failure is never cached and never turns into `missing`.
  */
 import {
   LOCALES,
+  analyzeRecords,
   deriveIdentity,
+  isSiteRelativePath,
   normalizePublicPath,
   parseGuidePath,
   selectPublicEntry,
-  toAbsoluteUrl,
+  toSeoUrl,
 } from './translation-identity.js';
 
 export const TRANSLATION_INDEX_URL = '/translations-index.json';
+export const TRANSLATION_PAGE_SIZE = 500;
+export const TRANSLATION_REQUEST_TIMEOUT_MS = 10000;
+export const TRANSLATION_LOOKUP_BUDGET_MS = 15000;
 
-const DEFAULT_PAGE_SIZE = 500;
-const DEFAULT_TIMEOUT_MS = 10000;
 const MAX_PAGES = 100;
+const OVERLAP_WINDOW = 25;
+const OPTIONAL_TEXT_FIELDS = ['pageType', 'primaryLanguageUrl', 'canonical', 'robots'];
 
 export class TranslationIndexError extends Error {
   constructor(code, message, cause) {
@@ -33,9 +39,30 @@ export class TranslationIndexError extends Error {
   }
 }
 
-async function fetchJson(fetchImpl, url, timeoutMs) {
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
+
+function originOf(value) {
+  try {
+    const url = new URL(text(value));
+    return ['http:', 'https:'].includes(url.protocol) ? url.origin : '';
+  } catch {
+    return '';
+  }
+}
+
+async function fetchJson(fetchImpl, url, { timeoutMs, deadline }) {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) {
+    throw new TranslationIndexError('budget-exceeded', 'Lookup time budget exhausted');
+  }
+
+  // When the budget is the tighter limit, an abort means the budget ran out.
+  const budgetBound = remaining <= timeoutMs;
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  let timedOut = false;
+  const timer = controller
+    ? setTimeout(() => { timedOut = true; controller.abort(); }, Math.min(timeoutMs, remaining))
+    : null;
 
   try {
     const response = await fetchImpl(url, {
@@ -44,13 +71,24 @@ async function fetchJson(fetchImpl, url, timeoutMs) {
       signal: controller?.signal,
     });
     if (!response.ok) throw new TranslationIndexError('http', `HTTP ${response.status} for ${url}`);
+
+    let payload;
     try {
-      return await response.json();
+      payload = await response.json();
     } catch (error) {
       throw new TranslationIndexError('invalid-payload', `Invalid JSON from ${url}`, error);
     }
+
+    const { headers } = response;
+    const validator = typeof headers?.get === 'function'
+      ? (headers.get('etag') || headers.get('last-modified') || '')
+      : '';
+    return { payload, validator };
   } catch (error) {
     if (error instanceof TranslationIndexError) throw error;
+    if (timedOut && budgetBound) {
+      throw new TranslationIndexError('budget-exceeded', 'Lookup time budget exhausted', error);
+    }
     throw new TranslationIndexError('network', `Request failed for ${url}: ${error?.message}`, error);
   } finally {
     if (timer) clearTimeout(timer);
@@ -61,35 +99,101 @@ function pageUrl(indexUrl, limit, offset) {
   return `${indexUrl}${indexUrl.includes('?') ? '&' : '?'}limit=${limit}&offset=${offset}`;
 }
 
+function recordProblem(row) {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return 'not an object';
+  if (!isSiteRelativePath(row.path)) return 'path is not a site-relative path';
+  const field = OPTIONAL_TEXT_FIELDS.find((name) => (
+    row[name] !== undefined && row[name] !== null && typeof row[name] !== 'string'
+  ));
+  return field ? `${field} is not text` : '';
+}
+
+function inconsistent(message) {
+  return new TranslationIndexError('inconsistent-page', message);
+}
+
+function overlapsPrevious(previous, current) {
+  const limit = Math.min(OVERLAP_WINDOW, previous.length, current.length);
+  return Array.from({ length: limit }, (_, index) => index + 1).some((size) => (
+    previous.slice(-size).join('\n') === current.slice(0, size).join('\n')
+  ));
+}
+
 /**
- * Reads every page of the index. A read that cannot be proven complete throws.
+ * Reads every page of the index and returns the rows only when the read is provably complete
+ * and consistent: matching offsets, bounded page sizes, one stable total and validator,
+ * no repeated or overlapping pages, and well-formed rows.
  */
-async function readAllRows(fetchImpl, { indexUrl, pageSize, timeoutMs }) {
+async function readAllRows(fetchImpl, {
+  indexUrl, pageSize, timeoutMs, totalTimeoutMs,
+}) {
+  const deadline = Date.now() + totalTimeoutMs;
   const rows = [];
+  const fingerprints = new Set();
   let total = null;
+  let validator = null;
+  let previous = [];
 
   const readPage = async (pagesRead) => {
     if (pagesRead >= MAX_PAGES) {
       throw new TranslationIndexError('incomplete', `Index exceeds ${MAX_PAGES} pages`);
     }
 
-    const payload = await fetchJson(fetchImpl, pageUrl(indexUrl, pageSize, rows.length), timeoutMs);
-    const pageTotal = Number(payload?.total);
-    if (!Array.isArray(payload?.data) || !Number.isFinite(pageTotal)) {
-      throw new TranslationIndexError('invalid-payload', 'Index response has no data or total');
+    const offset = rows.length;
+    const response = await fetchJson(fetchImpl, pageUrl(indexUrl, pageSize, offset), {
+      timeoutMs, deadline,
+    });
+    const { payload } = response;
+
+    if (!payload || typeof payload !== 'object' || !Array.isArray(payload.data)
+      || !Number.isInteger(payload.total) || payload.total < 0) {
+      throw new TranslationIndexError('invalid-payload', 'Index response has no valid data or total');
     }
-    if (total !== null && pageTotal !== total) {
+    if (total !== null && payload.total !== total) {
       throw new TranslationIndexError('unstable', 'Index changed while it was being read');
     }
+    if (validator !== null && response.validator !== validator) {
+      throw new TranslationIndexError('unstable', 'Index version changed while it was being read');
+    }
+    if (payload.offset !== offset) {
+      throw inconsistent(`Page for offset ${offset} reports offset ${payload.offset}`);
+    }
 
-    total = pageTotal;
-    rows.push(...payload.data);
+    const { data } = payload;
+    const maxRows = Number.isInteger(payload.limit) && payload.limit > 0
+      ? Math.min(payload.limit, pageSize) : pageSize;
+    if (data.length > maxRows) {
+      throw inconsistent(`Page for offset ${offset} has ${data.length} rows, limit is ${maxRows}`);
+    }
+
+    const problemIndex = data.findIndex((row) => recordProblem(row));
+    if (problemIndex >= 0) {
+      throw new TranslationIndexError(
+        'invalid-record',
+        `Row ${offset + problemIndex} is invalid: ${recordProblem(data[problemIndex])}`,
+      );
+    }
+
+    const serialized = data.map((row) => JSON.stringify(row));
+    const fingerprint = serialized.join('\n');
+    if (data.length && fingerprints.has(fingerprint)) {
+      throw inconsistent(`Page for offset ${offset} repeats an earlier page`);
+    }
+    if (overlapsPrevious(previous, serialized)) {
+      throw inconsistent(`Page for offset ${offset} overlaps the previous page`);
+    }
+
+    total = payload.total;
+    validator = response.validator;
+    fingerprints.add(fingerprint);
+    previous = serialized;
+    rows.push(...data);
 
     if (rows.length > total) {
       throw new TranslationIndexError('unstable', 'Index returned more rows than its total');
     }
     if (rows.length === total) return rows;
-    if (!payload.data.length) {
+    if (!data.length) {
       throw new TranslationIndexError('incomplete', `Index ended at ${rows.length} of ${total} rows`);
     }
     return readPage(pagesRead + 1);
@@ -98,49 +202,49 @@ async function readAllRows(fetchImpl, { indexUrl, pageSize, timeoutMs }) {
   return readPage(0);
 }
 
-const pageTypeOf = (entry) => `${entry?.pageType ?? ''}`.trim().toLowerCase();
-
 function unknownLocales(reason) {
   return Object.fromEntries(LOCALES.map((locale) => [locale, { state: 'unknown', reason }]));
 }
 
-function describeCurrentPage(page = {}) {
-  const pageType = `${page.pageType ?? ''}`.trim().toLowerCase();
+function describeCurrentPage(page) {
+  const source = page && typeof page === 'object' ? page : {};
+  const pageType = text(source.pageType).toLowerCase();
   if (pageType !== 'article') return { supported: false, reason: 'not-article' };
 
-  const parsed = parseGuidePath(page.pathname);
+  const parsed = parseGuidePath(source.pathname);
   if (!parsed) return { supported: false, reason: 'not-public-guide-path' };
 
-  let origin = '';
-  try {
-    origin = new URL(page.canonicalHref || page.origin).origin;
-  } catch {
-    origin = '';
-  }
-
-  const identity = deriveIdentity({
-    path: page.pathname,
-    pageType,
-    primaryLanguageUrl: page.primaryLanguageUrl,
-  });
+  const canonicalOrigin = originOf(source.canonicalHref);
+  const trustedOrigins = [...new Set([canonicalOrigin, originOf(source.origin)].filter(Boolean))];
 
   return {
     supported: true,
-    pathname: page.pathname,
+    pathname: source.pathname,
     locale: parsed.locale,
-    origin,
-    identity,
+    origin: canonicalOrigin || originOf(source.origin),
+    trustedOrigins,
+    identity: deriveIdentity({
+      path: source.pathname,
+      pageType,
+      primaryLanguageUrl: source.primaryLanguageUrl,
+    }, { trustedOrigins }),
   };
 }
 
 function locateStates(current, rows) {
-  const decorated = rows.map((entry) => ({ entry, identity: deriveIdentity(entry) }));
+  const { decorated, conflictedPaths } = analyzeRecords(rows, {
+    trustedOrigins: current.trustedOrigins,
+  });
 
-  // Freshness guard: the index must know the current page and agree with its own identity.
-  // Alias and structural variants are compared by identity key, never by raw URL.
+  // Freshness guard: the index must know the current page, hold consistent records for it
+  // and agree with its own identity. Alias and structural variants are compared by identity
+  // key, never by raw URL.
   const currentPath = normalizePublicPath(current.pathname);
-  const own = decorated.filter(({ entry }) => normalizePublicPath(entry.path) === currentPath);
+  const own = decorated.filter(({ pathKey }) => pathKey === currentPath);
   if (!own.length) return { locales: unknownLocales('current-page-not-indexed') };
+  if (conflictedPaths.has(currentPath)) {
+    return { locales: unknownLocales('current-page-conflicting-records') };
+  }
   if (!own.some(({ identity }) => identity.ok && identity.key === current.identity.key)) {
     return { locales: unknownLocales('current-page-index-mismatch') };
   }
@@ -149,11 +253,11 @@ function locateStates(current, rows) {
   const warnings = [];
 
   const locales = Object.fromEntries(LOCALES.map((locale) => {
-    const inLocale = decorated.filter(({ entry }) => parseGuidePath(entry.path)?.locale === locale);
+    const inLocale = decorated.filter((item) => item.locale === locale);
     const candidates = inLocale.filter(({ identity }) => identity.ok && identity.key === key);
 
     if (candidates.length) {
-      const selection = selectPublicEntry(candidates);
+      const selection = selectPublicEntry(candidates, { conflictedPaths });
       if (selection.state !== 'verified') {
         return [locale, {
           state: selection.state,
@@ -163,15 +267,17 @@ function locateStates(current, rows) {
       }
 
       const { entry, identity } = selection.selected;
-      const { url, warning } = toAbsoluteUrl(entry, current.origin);
+      const { seoUrl, warning } = toSeoUrl(entry, current.origin);
       if (warning) warnings.push({ locale, path: entry.path, warning });
       return [locale, {
         state: 'verified',
         path: entry.path,
-        url,
-        canonical: entry.canonical || '',
+        seoUrl,
+        canonical: text(entry.canonical),
         structural: identity.structural,
         warning,
+        seoEligible: selection.seoEligible,
+        seoReason: selection.seoReason,
       }];
     }
 
@@ -179,12 +285,12 @@ function locateStates(current, rows) {
     // so the locale can neither be verified nor declared missing.
     const unusable = inLocale.filter(({ entry, identity }) => !identity.ok
       && identity.reason !== 'missing-page-type'
-      && pageTypeOf(entry) === 'article');
+      && text(entry.pageType).toLowerCase() === 'article');
     if (unusable.length) {
       return [locale, {
         state: 'ambiguous',
         reason: 'unusable-entries-present',
-        candidates: unusable.map(({ entry }) => entry.path),
+        candidates: unusable.map(({ entry }) => entry.path).sort(),
       }];
     }
 
@@ -195,34 +301,53 @@ function locateStates(current, rows) {
 }
 
 /**
- * Creates a resolver with its own shared in-flight request and cache.
+ * Creates a resolver with its own single-flight request and cache.
  * @param {object} [options] Resolver options
  * @param {Function} [options.fetchImpl] Fetch implementation (defaults to the global fetch)
  * @param {string} [options.indexUrl] Translation index URL
  * @param {number} [options.pageSize] Rows requested per page
- * @param {number} [options.timeoutMs] Per-request timeout
+ * @param {number} [options.timeoutMs] Timeout of one request
+ * @param {number} [options.totalTimeoutMs] Time budget of one complete index read
  * @returns {{resolve: Function, clearCache: Function}} Resolver
  */
 export function createTranslationResolver({
   fetchImpl = (...args) => fetch(...args),
   indexUrl = TRANSLATION_INDEX_URL,
-  pageSize = DEFAULT_PAGE_SIZE,
-  timeoutMs = DEFAULT_TIMEOUT_MS,
+  pageSize = TRANSLATION_PAGE_SIZE,
+  timeoutMs = TRANSLATION_REQUEST_TIMEOUT_MS,
+  totalTimeoutMs = TRANSLATION_LOOKUP_BUDGET_MS,
 } = {}) {
-  let rowsPromise = null;
+  // Settled data (the last complete valid read) and the active request are kept apart:
+  // a refresh never discards good data until a newer complete read replaces it, and
+  // every consumer, forced or not, joins the one active request.
+  let settled = null;
+  let inFlight = null;
+  let generation = 0;
 
   const loadRows = (force) => {
-    if (force) rowsPromise = null;
-    if (!rowsPromise) {
-      const promise = readAllRows(fetchImpl, { indexUrl, pageSize, timeoutMs }).catch((error) => {
-        // Never keep a failed read: the next consumer, or a retry, starts a new request.
-        if (rowsPromise === promise) rowsPromise = null;
-        throw error;
-      });
-      rowsPromise = promise;
-    }
-    return rowsPromise;
+    if (inFlight) return inFlight;
+    if (settled && !force) return Promise.resolve(settled);
+
+    const startedIn = generation;
+    const request = readAllRows(fetchImpl, {
+      indexUrl, pageSize, timeoutMs, totalTimeoutMs,
+    }).then((rows) => {
+      if (startedIn === generation) settled = rows;
+      return rows;
+    }).finally(() => {
+      if (inFlight === request) inFlight = null;
+    });
+    inFlight = request;
+    return request;
   };
+
+  const failed = (base, code, message) => ({
+    ...base,
+    status: 'failed',
+    locales: unknownLocales('lookup-failed'),
+    warnings: [],
+    error: { code, message },
+  });
 
   return {
     /**
@@ -234,7 +359,7 @@ export function createTranslationResolver({
      * @param {string} [page.canonicalHref] Value of the canonical link
      * @param {string} [page.origin] Fallback origin when there is no canonical link
      * @param {object} [options] Resolve options
-     * @param {boolean} [options.force] Discard the cache and read the index again (retry)
+     * @param {boolean} [options.force] Refresh the index, joining any request already in flight
      * @returns {Promise<object>} `{status, identity, currentLocale, locales, warnings, error}`
      *   where `status` is `ready`, `failed` or `unsupported`
      */
@@ -259,23 +384,23 @@ export function createTranslationResolver({
       try {
         rows = await loadRows(force);
       } catch (error) {
-        return {
-          ...base,
-          status: 'failed',
-          locales: unknownLocales('lookup-failed'),
-          warnings: [],
-          error: { code: error.code || 'unknown', message: error.message },
-        };
+        return failed(base, error.code || 'unknown', error.message);
       }
 
-      const { locales, warnings = [] } = locateStates(current, rows);
-      return {
-        ...base, status: 'ready', locales, warnings,
-      };
+      try {
+        const { locales, warnings = [] } = locateStates(current, rows);
+        return {
+          ...base, status: 'ready', locales, warnings,
+        };
+      } catch (error) {
+        return failed(base, 'resolution-error', error.message);
+      }
     },
 
     clearCache() {
-      rowsPromise = null;
+      generation += 1;
+      settled = null;
+      inFlight = null;
     },
   };
 }

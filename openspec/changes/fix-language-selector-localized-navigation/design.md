@@ -36,7 +36,7 @@ See the proposal for motivation.
 ### D1. Identity derivation and normalization
 
 1. Source value: `primaryLanguageUrl` when present, otherwise the structural `path`. The raw `primary-language-url` meta is read only; its value and meaning are never rewritten.
-2. Normalize in client code: take the pathname, drop the locale segment and `/inspiration-guide/`, drop one leading `articles`, `category` or `tag` segment only when more segments follow, remove query, hash, `.html`, trailing slash, and lowercase.
+2. Normalize in client code: take the pathname, drop the locale segment and `/inspiration-guide/`, remove query, hash, `.html`, trailing slash, and lowercase (EDS public paths are lowercase, so JCR names differing only by case cannot be told apart in the public URL space). Then drop **only the structural folder that belongs to the page type** (`articles` for articles, `category` for categories, `tag` for tags), and only when more segments follow. Any other folder is real hierarchy and is kept: `/category/node` and `/node` are different resources for an article. Absolute values are accepted only from origins of the current environment.
 3. Key = `pageType:remaining-hierarchy`, for example `article:ocho-tipos-de-inteligencia`. The remaining hierarchy is always kept, so equal node names under different parents do not collide. Entries with a missing page type, or a type other than `article`, never join an article identity. Locale is taken from the first path segment of the entry's `path`, not from the identity source.
 4. Public alias paths are never used to build the identity of aliased pages. A `primary-language-url` that is malformed, belongs to another locale, or is unusable makes that entry ambiguous instead of falling back to the alias path.
 
@@ -48,26 +48,26 @@ Add one lightweight index, for example target `/translations-index.json`, includ
 
 - `path` (public path), `pageType` (`meta[name=page-type]`), `primaryLanguageUrl` (`meta[name=primary-language-url]`, unmodified), `canonical` (`link[rel=canonical]` `href`), `robots`, and `lastModified`.
 
-The client requests it with an explicit `limit` and follows `offset`/`total` until complete, so large catalogs are never truncated. The existing `pages` and `articles-index` definitions stay unchanged. The index is built per environment, so absolute hosts are never hardcoded.
+The client requests it with an explicit `limit` (default 500) and follows `offset`/`total` until complete, so large catalogs are never truncated. A read is accepted only when it is provably complete and consistent: `total` is a non-negative integer and stable, each page echoes the requested `offset`, no page exceeds its limit, no page repeats or overlaps an earlier one, the response validator (`ETag` or `Last-Modified`), when present, does not change between pages, and the whole read finishes within a time budget (default 15 s, 10 s per request). Every row is validated before anything is accepted or cached: it must be an object with a site-relative `path` (no scheme, host, `//`, whitespace, control characters or backslashes) and text-only optional fields. A single invalid row rejects the whole dataset with a structured `invalid-record` error, because dropping it could turn a real translation into a false `missing`. The existing `pages` and `articles-index` definitions stay unchanged. The index is built per environment, so absolute hosts are never hardcoded.
 
 ### D3. Public URL selection
 
-For one `(locale, key)`: one entry resolves directly. When structural and alias entries coexist, the single entry outside the structural folders is the public URL (consistent with the existing `seoIndex*` exclusions). This is the proposed policy and must be verified and recorded before release (see Release Gates); it lives in one isolated, tested rule. Any other multi-entry case (several non-structural, conflicting data) is **ambiguous**. Canonical equality is never used for the choice. A canonical that differs from the indexed path is not itself an error: it is reported as a consistency warning, and hreflang uses the entry's canonical host rules in D6.
+For one `(locale, key)`: identical duplicate records collapse into one, and one entry resolves directly. Records that claim the same public path but disagree on any behavior-relevant field (identity, page type, `primary-language-url`, canonical, robots) conflict, and this is checked across the **complete index**, so a path claimed by two identities makes both ambiguous, independent of row order. When structural and alias entries coexist, the single entry outside the structural folder is the public URL (consistent with the existing `seoIndex*` exclusions), but only when it is aliased: its `primary-language-url` is the evidence that AEM itself relates it to the structural twin. Without that evidence the variants are **not merged** and the locale is ambiguous. This is the proposed policy and must be verified and recorded before release (see Release Gates); it lives in one isolated, tested rule. Any other multi-entry case is **ambiguous**. Canonical equality is never used for the choice, and `noindex` takes no part in it. A canonical that differs from the indexed path is not itself an error: it is reported as a consistency warning, and hreflang uses the entry's canonical host rules in D6.
 
-**Structural-only locales (for example PT-BR).** A single published, indexed, noindex-free entry resolves as verified even when it sits under a structural folder. Whether such URLs are intended public URLs is confirmed independently of the sitemap: live-host response, self-canonical and robots on `.live`, index membership, and production routing and mapping evidence. Until confirmed, they are a release gate for PT-BR, not an assumed defect. Sitemap absence alone is never proof of invalidity.
+**Structural-only locales (for example PT-BR).** A single published, indexed entry resolves as verified even when it sits under a structural folder. Whether such URLs are intended public URLs is confirmed independently of the sitemap: live-host response, self-canonical and robots on `.live`, index membership, and production routing and mapping evidence. Until confirmed, they are a release gate for PT-BR, not an assumed defect. Sitemap absence alone is never proof of invalidity.
 
 ### D4. Shared resolver, states and caching
 
 One module exposes the resolution for the current article page and is used by every `nav-language` instance and by hreflang. Lifecycle is `loading`, `ready` or `failed`. Each of the six locales resolves to exactly one of:
 
-- `verified`: exactly one public entry, valid, not `noindex`. It returns the public path for navigation and the absolute URL for hreflang.
+- `verified`: exactly one public entry, valid and safe. It returns the site-relative public `path` for navigation and a separate `seoUrl` for hreflang. A published `noindex` page is still `verified`: it stays a valid navigation target and carries `seoEligible: false` (`seoReason: noindex`), which only affects SEO output (D6). Navigation availability and SEO eligibility are never conflated.
 - `missing`: the index was read completely and successfully and holds no entry for the identity.
 - `ambiguous`: duplicates, conflicting or unusable data.
 - `unknown`: failed request, incomplete pagination, or stale/unproven index.
 
 Freshness guard: the current page must exist in the index and its entry must agree with the page's own `primary-language-url` meta; otherwise nothing is concluded, and every other locale is `unknown` rather than `missing`.
 
-Concurrent consumers share one in-flight promise. Only complete valid results are cached (in memory for the page lifetime). Failures clear the in-flight entry, are never cached as `missing`, and a user retry issues a new request. Only article pages use this resolver; other page types are unchanged.
+Concurrent consumers, forced refreshes included, join one active request: settled data (the last complete valid read) and the in-flight request are kept apart. Only complete valid reads become settled data (in memory for the page lifetime), and they are replaced only by a newer complete read, so a failed refresh never discards good data. Failures are never cached, never become `missing`, and the next consumer or a user retry starts a new request. Clearing the cache also detaches any request already in flight, so its result is not stored. Only article pages use this resolver; other page types are unchanged.
 
 ### D5. Language selector
 
@@ -75,7 +75,7 @@ Markup, modal, tabs, currency controls, active-locale highlight, focus handling,
 
 ### D6. Hreflang and x-default
 
-On a complete successful resolution, reconcile the head to the verified set: one absolute alternate per verified locale including the current page, `es-ES`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `pt-BR`, no duplicates, and none for missing, ambiguous or unknown locales. The self-reference equals the page's canonical link. Each URL uses the entry's canonical when it shares the page canonical's host; otherwise the page canonical's origin plus the entry's public path, with a warning. The canonical link and unrelated alternates are left untouched. On failure or incomplete data, existing verified hreflang is preserved and nothing is added from unverified data.
+On a complete successful resolution, reconcile the head to the verified set: one absolute alternate per verified, SEO-eligible (not `noindex`) locale including the current page, `es-ES`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `pt-BR`, no duplicates, and none for missing, ambiguous or unknown locales. The self-reference equals the page's canonical link. Each URL uses the entry's canonical when it shares the page canonical's host; otherwise the page canonical's origin plus the entry's public path, with a warning. The canonical link and unrelated alternates are left untouched. On failure or incomplete data, existing verified hreflang is preserved and nothing is added from unverified data.
 
 `x-default` keeps the current policy (verified EN-US article) in one isolated constant. When EN-US is unavailable, no landing page is substituted and nothing is emitted until SEO confirms the final policy.
 
@@ -85,12 +85,12 @@ Current tags are inserted client-side in the lazy phase, so raw EDS HTML does no
 
 ### D8. Performance
 
-Resolution starts after the lazy phase and does not block eager or LCP work. The lean index minimizes payload and one request is shared by all consumers. Before and after measurement covers index size and request count, LCP, CLS and selector responsiveness.
+Resolution starts after the lazy phase and does not block eager or LCP work. The lean index minimizes payload and one request is shared by all consumers. At the default page size of 500, an index of about 10,000 pages needs about 21 sequential requests; the tests measure roughly 244 bytes per row uncompressed (about 2.5 MB for 10,000 rows) before CDN compression, which Phase 5 and preproduction must confirm against the real catalog size. Before and after measurement covers index size and request count, LCP, CLS and selector responsiveness.
 
 ## Risks / Trade-offs
 
 - [Public-URL policy for coexisting structural/alias entries is a proposal] → One isolated rule with tests; verify and record the policy before release; otherwise ambiguous.
-- [PT-BR structural-only status unclear in production] → Independent verification gate; treat as verified only for published, indexed, noindex-free entries.
+- [PT-BR structural-only status unclear in production] → Independent verification gate; treat as verified only for published, indexed entries.
 - [`primary-language-url` coverage inferred from 21 samples; none for fr-fr or de-de] → Test across all locales in DEV; verify real clusters in preproduction.
 - [Mapping and flattening differ between environments and are not in the repository] → Normalize the optional structural folder, use only indexed public paths, and test each environment.
 - [Preview versus live indexing unverified] → Resolver reads the index of its own host only; verify with authorized access that preview-only pages never appear on live.
