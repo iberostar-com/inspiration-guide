@@ -122,6 +122,10 @@ mandatory pre-release gate. No server-side or sitemap architecture is added.
 
 Focused regressions: `node --experimental-vm-modules --test tools/hreflang.test.mjs`.
 
+For the combined regression command, current DEV evidence, environment blockers
+and Google crawler-rendering evidence procedure, see the
+[Phase 5 validation report](./localized-navigation-dev-validation.md).
+
 ## Header Fragment Authoring Shape
 
 Recommended content shape for `/inspiration-guide/nav`:

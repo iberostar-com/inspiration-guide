@@ -33,10 +33,13 @@ DEV implementation is approved; production deployment is not. Each phase is inde
 
 ## 5. Phase 5: Automated tests and DEV browser validation
 
-- [ ] 5.1 Add a test script to `package.json` and run all new and relevant tests plus `npm run lint`; report exact commands and results.
+- [x] 5.1 Add a test script to `package.json` and run all new and relevant tests plus `npm run lint`; report exact commands and results.
 - [ ] 5.2 Validate in a DEV browser (the aliased en-us/es-es/pt-br cluster `ocho-tipos-de-inteligencia`): each selector state, both directions, other locales, hreflang DOM and canonical, with reciprocity checked across all three.
 - [ ] 5.3 Measure before and after: index size and request count, shared-cache behavior, LCP, CLS and selector responsiveness; document and fix regressions.
-- [ ] 5.4 Compare raw HTML with the rendered DOM in DEV to document exactly what a non-rendering crawler would see, as input to the Phase 6 SEO evidence.
+- [x] 5.4 Compare raw HTML with the rendered DOM in DEV to document exactly what a non-rendering crawler would see, as input to the Phase 6 SEO evidence.
+
+Phase 5 evidence and blockers: [DEV validation report](../../../docs/localized-navigation-dev-validation.md). Task 5.1 records test/lint execution, not a clean full-repository lint gate: 148 tests pass; existing JS/model and CSS lint failures remain.
+Post-publication revalidation: EN-US/PT-BR nav/footer fragments now return 200, but five locale homepages, EN-GB/FR-FR/DE-DE nav/footer fragments and all three cluster footers' nested `/fragments/language-selector.plain.html` references still return 404. All six header article-switch directions pass via synthetic DOM clicks, with correct active locales and reciprocal SEO tags. Task 5.2 remains pending because footer selectors do not render and the browser remains hidden; the user explicitly elected DOM-only checks rather than a visible-interaction claim. Task 5.3 remains pending without a comparable pre-change performance baseline. Task 5.4 establishes raw-versus-rendered differences only; Google rendering evidence and written x-default approval remain release gates. Phase 6 is untouched. See the report's post-publication section for exact URLs, statuses and evidence.
 
 ## 6. Phase 6: Preproduction validation and release readiness (mandatory)
 
