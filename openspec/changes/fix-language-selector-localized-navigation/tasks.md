@@ -22,6 +22,7 @@ DEV implementation is approved; production deployment is not. Each phase is inde
 - [x] 3.2 Implement disabled missing options with localized accessible explanations and the optional labeled secondary landing link; add the copy to all six `/{locale}/placeholders.json` files and verify each locale.
 - [x] 3.3 Implement the nonblocking error with retry; test failure, retry, recovery without reload, and layout stability.
 - [x] 3.4 Regression tests: current-language highlight, keyboard and focus behavior, modal open/close, currency controls, analytics, `_blank` handling and Universal Editor source rows.
+- [x] 3.5 Fix the Phase 3 review finding: apply article guards before the empty/unresolvable-locale return, keeping these options disabled and suppressing `change_language` events. Verified empty/whitespace links in header/footer modal and single-option modes during loading, failure and recovery, plus zero-option triggers, non-article behavior, keyboard focus and source instrumentation; all 121 related tests, targeted ESLint and browser checks at 375/768/1500px pass.
 
 ## 4. Phase 4: Hreflang and x-default integration
 

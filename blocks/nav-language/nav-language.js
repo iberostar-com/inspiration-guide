@@ -380,15 +380,16 @@ async function connectArticleOptions(links, container, instanceId, focusFallback
 }
 
 function registerLocaleLink(links, option, anchor, article) {
+  if (article) {
+    anchor.removeAttribute('href');
+    anchor.setAttribute('role', 'link');
+    anchor.setAttribute('tabindex', '0');
+    anchor.setAttribute('aria-disabled', 'true');
+    anchor.setAttribute('aria-busy', option?.locale ? 'true' : 'false');
+    guardTranslationLink(anchor);
+  }
   if (!option?.locale) return;
   links.push({ locale: option.locale, label: option.label, anchor });
-  if (!article) return;
-  anchor.removeAttribute('href');
-  anchor.setAttribute('role', 'link');
-  anchor.setAttribute('tabindex', '0');
-  anchor.setAttribute('aria-disabled', 'true');
-  anchor.setAttribute('aria-busy', 'true');
-  guardTranslationLink(anchor);
 }
 
 /**

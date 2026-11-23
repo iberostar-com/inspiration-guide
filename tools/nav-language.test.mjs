@@ -208,6 +208,86 @@ test('Modal and single-option selectors in header/footer block loading and share
   assert.equal(selectors[0].trigger.textContent.includes('es-es'), true);
 });
 
+test('Empty-link article options stay guarded in header/footer modals and single-option mode across lookup states', async (t) => {
+  const pending = deferred();
+  const recovery = deferred();
+  t.after(() => {
+    pending.fulfill({ ok: false, status: 503 });
+    recovery.fulfill({ ok: false, status: 503 });
+  });
+  const env = await setup(t, {
+    indexResponse: (call) => (call === 1 ? pending.promise : recovery.promise),
+  });
+  const selectors = await Promise.all(['header', 'footer'].flatMap((location) => [
+    env.mount({ location, locales: ['Unresolved', 'en-us'], values: ['', 'en-us'] }),
+    env.mount({ location, locales: ['Unresolved'], values: ['   '] }),
+  ]));
+  const assertGuarded = () => {
+    selectors.forEach((selector) => {
+      const link = selector.links[0];
+      assert.equal(link.getAttribute('href'), null);
+      assert.equal(link.getAttribute('aria-disabled'), 'true');
+      assert.equal(link.getAttribute('aria-busy'), 'false');
+      assert.equal(link.getAttribute('role'), 'link');
+      assert.equal(link.getAttribute('tabindex'), '0');
+      link.focus();
+      assert.equal(env.document.activeElement, link);
+      const label = selector.trigger.textContent;
+      assert.equal(env.click(link), false);
+      assert.equal(env.click(link, 'auxclick'), false);
+      assert.equal(env.key(link, 'Enter'), false);
+      assert.equal(env.key(link, ' '), false);
+      assert.equal(selector.trigger.textContent, label);
+      assert.equal(selector.sourceRows[0].parentElement, selector.block);
+      assert.equal(selector.sourceRows[0].innerHTML, selector.sourceMarkup[0]);
+    });
+    assert.equal(env.analytics.filter((event) => event.tealium_event === 'change_language').length, 0);
+    assert.equal(env.window.location.hash, '');
+  };
+  assert.equal(selectors[0].status.textContent, copy('es-es', 'translationLoading'));
+  assertGuarded();
+  pending.fulfill({ ok: false, status: 503 });
+  await flush();
+  assert.equal(selectors[0].status.textContent, copy('es-es', 'translationFailed'));
+  assertGuarded();
+  selectors[0].retry.click();
+  recovery.fulfill({
+    ok: true, json: async () => ({ total: FIXTURE.data.length, offset: 0, data: FIXTURE.data }),
+  });
+  await flush();
+  assert.equal(selectors[0].links[1].getAttribute('href'), EN);
+  assertGuarded();
+});
+
+test('Empty-link article options do not emit capture-phase language analytics', async (t) => {
+  const env = await setup(t);
+  const selector = await env.mount({ locales: ['Unresolved', 'en-us'], values: ['', 'en-us'] });
+  env.click(selector.links[0]);
+  assert.equal(env.analytics.filter((event) => event.tealium_event === 'change_language').length, 0);
+  await flush();
+});
+
+test('Zero-option article triggers are disabled while non-article empty links retain existing behavior', async (t) => {
+  const article = await setup(t);
+  const empty = await article.mount({ locales: [] });
+  assert.equal(empty.links[0].hasAttribute('href'), false);
+  assert.equal(empty.links[0].getAttribute('aria-disabled'), 'true');
+  assert.equal(article.click(empty.links[0]), false);
+  assert.equal(article.calls.length, 0);
+
+  const category = await setup(t, { pageType: 'category' });
+  const selectors = await Promise.all([
+    category.mount({ locales: ['Unresolved'], values: [''] }),
+    category.mount({ locales: ['Unresolved', 'en-us'], values: ['', 'en-us'] }),
+  ]);
+  selectors.forEach(({ links }) => {
+    assert.equal(links[0].getAttribute('href'), '#');
+    assert.equal(links[0].hasAttribute('aria-disabled'), false);
+    assert.equal(category.click(links[0]), true);
+  });
+  assert.equal(category.calls.length, 0);
+});
+
 test('Ambiguous and stale/unknown translations never navigate or emit language analytics', async (t) => {
   const current = { path: ES, pageType: 'article', primaryLanguageUrl: '' };
   const duplicate = (path) => ({
