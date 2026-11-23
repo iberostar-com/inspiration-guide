@@ -26,10 +26,10 @@ DEV implementation is approved; production deployment is not. Each phase is inde
 
 ## 4. Phase 4: Hreflang and x-default integration
 
-- [ ] 4.1 Reconcile hreflang from the shared resolver only (`es-ES`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `pt-BR`, absolute, deduplicated, self-referencing); test reciprocity, alias slug differences, missing locales and unrelated alternates preserved.
-- [ ] 4.2 Test canonical and hreflang consistency: self-reference equals canonical, canonical differing from an indexed path produces a warning and not a discard, and host handling per environment.
-- [ ] 4.3 Preserve existing verified hreflang on lookup failure or incomplete data; test that nothing is removed or added from unverified data.
-- [ ] 4.4 Keep the EN-US `x-default` policy in one isolated place and emit nothing when EN-US is unavailable; test both cases and document the pending SEO confirmation.
+- [x] 4.1 Reconcile hreflang from the shared resolver only (`es-ES`, `en-US`, `en-GB`, `fr-FR`, `de-DE`, `pt-BR`, absolute, deduplicated, self-referencing); test reciprocity, alias slug differences, missing locales and unrelated alternates preserved.
+- [x] 4.2 Test canonical and hreflang consistency: self-reference equals canonical, canonical differing from an indexed path produces a warning and not a discard, and host handling per environment.
+- [x] 4.3 Preserve existing verified hreflang on lookup failure or incomplete data; test that nothing is removed or added from unverified data.
+- [x] 4.4 Keep the EN-US `x-default` policy in one isolated place and emit nothing when EN-US is unavailable; test both cases and document the pending SEO confirmation.
 
 ## 5. Phase 5: Automated tests and DEV browser validation
 

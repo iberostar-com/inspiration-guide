@@ -89,6 +89,39 @@ These fields are now available in [`models/_page.json`](/Users/josuerodriguez/ae
   Article Grid and content grouping use this context as well. Without a type or
   taxonomy metadata, a flattened URL is not sufficient to identify the page.
 
+## Article hreflang
+
+[`hreflang.js`](../scripts/iberostar/hreflang.js) uses the same
+[`translation-resolver.js`](../scripts/iberostar/translation-resolver.js) instance,
+in-flight request and valid-only index cache as the language selector. Article
+alternates use verified, SEO-eligible `seoUrl` values, never navigation paths or
+locale-prefix substitution. Regional tags cover es-ES, en-US, en-GB, fr-FR, de-DE
+and pt-BR. A published `noindex` article remains navigable but is excluded from
+hreflang. Canonical links and non-article behavior are unchanged.
+
+A complete resolution replaces language alternates deterministically, including
+the self-reference; unrelated alternates such as RSS remain intact. Failed or
+incomplete lookups preserve the head and log a warning; reinitialization retries,
+and `decorateHreflang({ force: true })` refreshes the shared index. Superseded
+lookups cannot apply stale metadata. If the current canonical disagrees with the
+resolved SEO URL, the head is preserved with a warning instead of producing
+contradictory self-references.
+
+EN-US is the **provisional** `x-default`, pending final SEO approval. It points
+only to the verified, SEO-eligible EN-US article (including its alias); missing,
+ambiguous, unknown or `noindex` EN-US never falls back to a homepage.
+
+Delivery remains client-side, invoked without awaiting it after lazy section
+loading; it does not gate eager/LCP rendering. Local EDS checks against DEV
+content on 2026-11-23 found identical four-link sets on the ES-ES, EN-US and
+PT-BR article aliases, one automatic translation-index request per page, and no
+additional requests or duplicate tags after repeated initialization. Raw HTML
+contained no hreflang. Non-rendering crawlers therefore cannot discover these
+tags; reliable search-crawler discovery is **not established** and remains a
+mandatory pre-release gate. No server-side or sitemap architecture is added.
+
+Focused regressions: `node --experimental-vm-modules --test tools/hreflang.test.mjs`.
+
 ## Header Fragment Authoring Shape
 
 Recommended content shape for `/inspiration-guide/nav`:
