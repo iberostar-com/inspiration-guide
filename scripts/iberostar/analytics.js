@@ -570,6 +570,7 @@ let languageContext = 'header';
 function handleLanguageOption(actionable) {
   const option = actionable.closest('.nav-language-option-button');
   if (!option) return false;
+  if (option.getAttribute('aria-disabled') === 'true') return true;
 
   const locale = (option.getAttribute('href') || '').match(/\/([a-z]{2}-[a-z]{2})(?:\/|$)/i)?.[1]?.toLowerCase() || '';
   trackLink({

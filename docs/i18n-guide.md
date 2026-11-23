@@ -1,5 +1,51 @@
 # Sistema de i18n en EDS (Inspiration Guide)
 
+## Article language navigation (Phase 3)
+
+Article `nav-language` instances in the header and footer (modal and single-option)
+use the shared translation resolver, not locale-prefix substitution. They share
+loading, results and retries. Only verified article paths are navigable, including
+published `noindex` translations. Missing options remain visible and disabled with
+an accessible explanation and a separate, explicitly labeled locale homepage link.
+Ambiguous or unknown options never navigate; failed or unverified lookups offer
+a nonblocking retry without reloading. Status messages, retry space and missing
+details reserve their layout space across state changes.
+
+The six locale `placeholders.json` files provide `translationLoading`,
+`translationMissing`, `translationUnavailable`, `translationFailed`,
+`translationRetry` and `translationHome`. The latter interpolates `{language}`
+with the authored option label. Homepage navigation, including bare locale codes,
+authored homepage URLs and secondary landing links, uses
+`/{locale}/inspiration-guide` without a trailing slash. Other authored paths,
+query strings, fragments and link targets retain their existing behavior.
+Non-article pages retain their existing published-path alternate lookup.
+Hreflang, x-default and content models are unchanged by this integration.
+
+Run the selector and related regressions with:
+
+```sh
+node --experimental-vm-modules --test tools/nav-language.test.mjs tools/translation-resolver.test.mjs tools/page-links.test.mjs
+```
+
+The selector tests use Node's existing test runner with jsdom as the DOM
+environment, exercising the real resolver, locale placeholders, currency
+controls and capture-phase analytics handler without loading external tracking.
+
+DEV verification on 2026-11-23 read the real 121-record translation index before
+integration and resolved the `ocho-tipos-de-inteligencia` cluster from ES, EN-US
+and PT-BR article metadata. PT-BR now resolves to the published
+`/pt-br/inspiration-guide/oito-tipos-de-inteligencia` alias. Local browser checks
+with DEV content covered the header modal at 375, 768, 1200 and 1500 pixels,
+the footer modal, and single-option verified/missing states. A simulated HTTP
+503 recovered against the real DEV index without reloading; modal and status
+area heights were unchanged between failure and recovery.
+
+The DEV footer currently authors `pt-pt`, `it-it` and `ru-ru` instead of the
+supported PT-BR option and six-locale set. Those destinations remain unknown
+and disabled on articles; no locale is silently substituted. Correcting those
+authored options requires a separate content update. This phase does not
+change remote content or deploy anything.
+
 ## Estructura
 
 ```

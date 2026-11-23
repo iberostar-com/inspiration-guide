@@ -266,6 +266,55 @@ body.nav-language-modal-open {
   color: #5f6f6a;
 }
 
+.nav-language-option-button[aria-disabled='true'],
+.nav-language-trigger-link[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.nav-language-option-button[aria-busy='true'],
+.nav-language-trigger-link[aria-busy='true'] {
+  cursor: progress;
+}
+
+.nav-language-translation-details {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  visibility: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.nav-language-translation-status {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: var(--body-font-size-xs);
+  line-height: 1.4;
+}
+
+.nav-language-translation-messages {
+  display: grid;
+}
+
+.nav-language-translation-messages > span {
+  grid-area: 1 / 1;
+}
+
+.nav-language-translation-messages .nav-language-status-reservation {
+  visibility: hidden;
+}
+
+.nav-language-translation-retry {
+  justify-self: start;
+  font: inherit;
+}
+
+.nav-language .nav-language-article-single {
+  flex-direction: column;
+}
+
 @media (width >= 576px) {
   .nav-language-modal-backdrop {
     align-items: center;

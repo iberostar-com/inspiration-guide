@@ -18,10 +18,10 @@ DEV implementation is approved; production deployment is not. Each phase is inde
 
 ## 3. Phase 3: Language selector integration
 
-- [ ] 3.1 Connect all `nav-language` instances (modal and single-option, header and footer) to the resolver; test verified navigation, no navigation while loading, and no navigation for ambiguous or unknown options.
-- [ ] 3.2 Implement disabled missing options with localized accessible explanations and the optional labeled secondary landing link; add the copy to all six `/{locale}/placeholders.json` files and verify each locale.
-- [ ] 3.3 Implement the nonblocking error with retry; test failure, retry, recovery without reload, and layout stability.
-- [ ] 3.4 Regression tests: current-language highlight, keyboard and focus behavior, modal open/close, currency controls, analytics, `_blank` handling and Universal Editor source rows.
+- [x] 3.1 Connect all `nav-language` instances (modal and single-option, header and footer) to the resolver; test verified navigation, no navigation while loading, and no navigation for ambiguous or unknown options.
+- [x] 3.2 Implement disabled missing options with localized accessible explanations and the optional labeled secondary landing link; add the copy to all six `/{locale}/placeholders.json` files and verify each locale.
+- [x] 3.3 Implement the nonblocking error with retry; test failure, retry, recovery without reload, and layout stability.
+- [x] 3.4 Regression tests: current-language highlight, keyboard and focus behavior, modal open/close, currency controls, analytics, `_blank` handling and Universal Editor source rows.
 
 ## 4. Phase 4: Hreflang and x-default integration
 

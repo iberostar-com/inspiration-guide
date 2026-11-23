@@ -1,6 +1,11 @@
 import { getTranslation } from '../../scripts/iberostar/i18n.js';
 import { getLocaleFromPath } from '../../scripts/iberostar/placeholders.js';
 import { localeAlternates } from '../../scripts/iberostar/hreflang.js';
+import { LOCALES } from '../../scripts/iberostar/translation-identity.js';
+import {
+  readCurrentPage,
+  resolveArticleTranslations,
+} from '../../scripts/iberostar/translation-resolver.js';
 import {
   CURRENCY_CHANGE_EVENT,
   getCurrencyDisplayName,
@@ -16,6 +21,27 @@ const LOCALE_CODE = /^[a-z]{2}-[a-z]{2}$/i;
 const GUIDE_SEGMENT = 'inspiration-guide';
 
 let instanceCounter = 0;
+const translationListeners = new Set();
+let translationRequest = null;
+let translationResult = null;
+
+function requestTranslations(force = false) {
+  if (translationRequest) return;
+  translationResult = { status: 'loading' };
+  translationListeners.forEach((listener) => listener(translationResult));
+  translationRequest = resolveArticleTranslations(
+    readCurrentPage(document, window.location),
+    { force },
+  ).then((result) => {
+    translationRequest = null;
+    translationResult = result;
+    if (result.error) {
+      // eslint-disable-next-line no-console
+      console.warn('[nav-language] Translation lookup failed', result.error);
+    }
+    translationListeners.forEach((listener) => listener(result));
+  });
+}
 
 function getPropElement(container, prop) {
   if (container?.matches?.(`[data-aue-prop="${prop}"]`)) return container;
@@ -81,18 +107,21 @@ function optionLocale(value) {
 /**
  * Resolves an authored option value into a navigable URL.
  * A bare locale code (e.g. "es-es") is expanded to the locale-first
- * Inspiration Guide home for the current environment (e.g. "/es-es/inspiration-guide/").
- * Any value that already looks like a path or URL is returned unchanged.
+ * Inspiration Guide home for the current environment (e.g. "/es-es/inspiration-guide").
+ * Other paths/URLs are unchanged, except for a locale home's trailing slash.
  * @param {string} value The authored value (locale code or full path/URL)
  * @returns {string}
  */
 function resolveOptionUrl(value) {
   const raw = (value || '').trim();
   if (!raw) return '#';
-  if (!LOCALE_CODE.test(raw)) return raw;
+  if (!LOCALE_CODE.test(raw)) {
+    const locales = LOCALES.join('|');
+    return raw.replace(new RegExp(`^((?:(?:https?:)?//[^/?#]+)?/(?:${locales})/${GUIDE_SEGMENT})/+(?=[?#]|$)`, 'i'), '$1');
+  }
 
   const locale = raw.toLowerCase();
-  return `/${locale}/${GUIDE_SEGMENT}/`;
+  return `/${locale}/${GUIDE_SEGMENT}`;
 }
 
 function createOptionData(row) {
@@ -244,6 +273,124 @@ function buildCurrencyOption(code, displayName, selectedCurrency) {
   return button;
 }
 
+function guardTranslationLink(anchor) {
+  const preventDisabled = (event) => {
+    if (anchor.getAttribute('aria-disabled') !== 'true') return;
+    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  ['click', 'auxclick', 'keydown'].forEach((type) => {
+    anchor.addEventListener(type, preventDisabled);
+  });
+}
+
+async function connectArticleOptions(links, container, instanceId, focusFallback) {
+  if (!links.length) return;
+  const keys = {
+    loading: ['translationLoading', 'Checking article translations…'],
+    missing: ['translationMissing', 'This article is not available in this language.'],
+    unavailable: ['translationUnavailable', 'Some article translations could not be verified. Please try again.'],
+    failed: ['translationFailed', 'Article translations could not be loaded. Please try again.'],
+    retry: ['translationRetry', 'Try again'],
+    home: ['translationHome', 'Inspiration Guide home: {language}'],
+  };
+  const copy = Object.fromEntries(await Promise.all(Object.entries(keys).map(
+    async ([key, [placeholder, fallback]]) => [key, await getTranslation(placeholder, fallback)],
+  )));
+  const statusArea = document.createElement('div');
+  statusArea.className = 'nav-language-translation-status';
+  const messages = document.createElement('div');
+  messages.className = 'nav-language-translation-messages';
+  ['loading', 'unavailable', 'failed'].forEach((key) => {
+    const reservation = document.createElement('span');
+    reservation.className = 'nav-language-status-reservation';
+    reservation.setAttribute('aria-hidden', 'true');
+    reservation.textContent = copy[key];
+    messages.append(reservation);
+  });
+  const status = document.createElement('span');
+  status.id = `nav-language-status-${instanceId}`;
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  messages.append(status);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'nav-language-translation-retry';
+  retry.textContent = copy.retry;
+  retry.style.visibility = 'hidden';
+  retry.addEventListener('click', () => requestTranslations(true));
+  statusArea.append(messages, retry);
+  container.append(statusArea);
+
+  links.forEach(({ locale, label, anchor }, index) => {
+    const details = document.createElement('span');
+    details.className = 'nav-language-translation-details';
+    const explanation = document.createElement('span');
+    explanation.id = `nav-language-missing-${instanceId}-${index}`;
+    explanation.textContent = copy.missing;
+    const landing = document.createElement('a');
+    landing.href = `/${locale}/${GUIDE_SEGMENT}`;
+    landing.textContent = copy.home.replace('{language}', label);
+    landing.className = 'nav-language-translation-home';
+    if (anchor.target === '_blank') {
+      landing.target = '_blank';
+      landing.rel = 'noopener';
+    }
+    details.append(explanation, landing);
+    anchor.after(details);
+  });
+
+  const update = (result) => {
+    const loading = result.status === 'loading';
+    const failed = result.status === 'failed';
+    const unverified = !loading && (result.status === 'unsupported' || links.some(({ locale }) => (
+      !['verified', 'missing'].includes(result.locales?.[locale]?.state)
+    )));
+    status.textContent = loading ? copy.loading : '';
+    if (failed || unverified) status.textContent = failed ? copy.failed : copy.unavailable;
+    const canRetry = !loading && (failed || unverified);
+    // Keep retry focus through a pending request, then return it to the selector on success.
+    const restoreFocus = !loading && !canRetry && document.activeElement === retry;
+    retry.disabled = loading;
+    retry.style.visibility = canRetry || (loading && document.activeElement === retry) ? '' : 'hidden';
+    links.forEach(({ locale, anchor }, index) => {
+      const state = result.locales?.[locale];
+      const verified = !loading && !failed && state?.state === 'verified';
+      const missing = !loading && !failed && state?.state === 'missing';
+      anchor.dataset.translationState = loading ? 'loading' : state?.state || 'unknown';
+      anchor.setAttribute('aria-busy', loading ? 'true' : 'false');
+      if (verified) {
+        anchor.href = state.path;
+        anchor.removeAttribute('aria-disabled');
+        anchor.removeAttribute('aria-describedby');
+      } else {
+        anchor.removeAttribute('href');
+        anchor.setAttribute('aria-disabled', 'true');
+        anchor.setAttribute('aria-describedby', missing
+          ? `nav-language-missing-${instanceId}-${index}` : status.id);
+      }
+      anchor.nextElementSibling.style.visibility = missing ? 'visible' : 'hidden';
+    });
+    if (restoreFocus) focusFallback().focus();
+  };
+  translationListeners.add(update);
+  if (translationRequest || translationResult?.status === 'ready') update(translationResult);
+  else requestTranslations();
+}
+
+function registerLocaleLink(links, option, anchor, article) {
+  if (!option?.locale) return;
+  links.push({ locale: option.locale, label: option.label, anchor });
+  if (!article) return;
+  anchor.removeAttribute('href');
+  anchor.setAttribute('role', 'link');
+  anchor.setAttribute('tabindex', '0');
+  anchor.setAttribute('aria-disabled', 'true');
+  anchor.setAttribute('aria-busy', 'true');
+  guardTranslationLink(anchor);
+}
+
 /**
  * Nav Language Selector block: "ESP | EUR" trigger + modal with
  * Language / Currency tabs (aligned with iberostar.com behavior).
@@ -254,7 +401,7 @@ function pointToTranslations(links) {
   localeAlternates().then((alternates) => {
     links.forEach(({ locale, anchor }) => {
       const path = alternates.get(locale);
-      if (path) anchor.setAttribute('href', path);
+      if (path) anchor.setAttribute('href', resolveOptionUrl(path));
     });
   });
 }
@@ -262,6 +409,7 @@ function pointToTranslations(links) {
 export default async function decorate(block) {
   instanceCounter += 1;
   const instanceId = instanceCounter;
+  const article = readCurrentPage(document, window.location).pageType.toLowerCase() === 'article';
 
   const localeLinks = [];
   const optionRows = getOptionsRows(block);
@@ -329,13 +477,17 @@ export default async function decorate(block) {
     const triggerLink = document.createElement('a');
     triggerLink.className = 'nav-language-trigger nav-language-trigger-link';
     triggerLink.href = onlyOption?.url || '#';
-    if (onlyOption?.locale) localeLinks.push({ locale: onlyOption.locale, anchor: triggerLink });
+    registerLocaleLink(localeLinks, onlyOption, triggerLink, article);
     if (onlyOption?.target === '_blank') {
       triggerLink.target = '_blank';
       triggerLink.rel = 'noopener';
     }
     triggerLink.append(buildTriggerText(currentLabel, selectedCurrency));
     rendered.append(triggerLink);
+    if (article) {
+      rendered.classList.add('nav-language-article-single');
+      await connectArticleOptions(localeLinks, rendered, instanceId, () => triggerLink);
+    }
 
     if (currencyEnabled) {
       document.addEventListener(CURRENCY_CHANGE_EVENT, (event) => {
@@ -379,7 +531,7 @@ export default async function decorate(block) {
   options.forEach((option) => {
     const optionLink = document.createElement('a');
     optionLink.href = option.url;
-    if (option.locale) localeLinks.push({ locale: option.locale, anchor: optionLink });
+    registerLocaleLink(localeLinks, option, optionLink, article);
     if (option.target === '_blank') {
       optionLink.target = '_blank';
       optionLink.rel = 'noopener';
@@ -398,7 +550,14 @@ export default async function decorate(block) {
       if (langSpan) langSpan.textContent = option.label;
     });
 
-    optionsContainer.append(optionLink);
+    if (article && option.locale) {
+      const item = document.createElement('div');
+      item.className = 'nav-language-translation-option';
+      item.append(optionLink);
+      optionsContainer.append(item);
+    } else {
+      optionsContainer.append(optionLink);
+    }
   });
 
   languagePanel.append(optionsContainer);
@@ -485,8 +644,9 @@ export default async function decorate(block) {
 
   let keydownHandler;
 
-  const getFocusable = () => [...modal.querySelectorAll('a[href], button:not([disabled])')]
-    .filter((element) => !element.closest('[hidden]'));
+  const getFocusable = () => [...modal.querySelectorAll('a[href], a[tabindex], button:not([disabled])')]
+    .filter((element) => !element.closest('[hidden]')
+      && !element.closest('[style*="visibility: hidden"]'));
 
   const closeModal = () => {
     backdrop.hidden = true;
@@ -509,6 +669,8 @@ export default async function decorate(block) {
 
     keydownHandler = (event) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
         closeModal();
         return;
       }
@@ -549,5 +711,11 @@ export default async function decorate(block) {
   rendered.append(trigger);
   document.body.append(backdrop);
 
-  pointToTranslations(localeLinks);
+  if (article) {
+    await connectArticleOptions(localeLinks, languagePanel, instanceId, () => (
+      optionsContainer.querySelector('.nav-language-option-button[href]') || closeBtn
+    ));
+  } else {
+    pointToTranslations(localeLinks);
+  }
 }
