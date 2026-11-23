@@ -8,6 +8,9 @@ The original findings below are historical. See
 [Post-publication revalidation](#post-publication-revalidation) for the latest
 DEV results and remaining blockers.
 
+Supplementary [Stage validation](#stage-validation) records the separately
+requested Stage checks; it does not replace environment-specific DEV evidence.
+
 ## Automated validation
 
 Run all translation identity/resolver, selector, hreflang and page-link
@@ -324,3 +327,113 @@ No application code changed, so the 148-test suite and lint were not rerun.
 Documentation checks: `git diff --check` and
 `openspec validate fix-language-selector-localized-navigation --strict` both
 passed.
+
+## Stage validation
+
+Date: 2026-11-23. Read-only validation requested against
+`https://stage--inspiration-guide-stage--iberostar-com.aem.live`.
+No code, deployment, remote content, index configuration or release gates were
+changed. This is supplementary evidence, not completion of the DEV-specific
+task 5.2 or the mandatory Phase 6 acceptance criteria.
+
+### Published content and translation cluster
+
+All six locales returned **HTTP 200 without redirects** for each of:
+
+- `/{locale}/inspiration-guide` (no trailing slash).
+- `/{locale}/inspiration-guide/nav.plain.html`.
+- `/{locale}/inspiration-guide/footer.plain.html`.
+- `/{locale}/inspiration-guide/language-selector.plain.html`.
+
+The tested locales were ES-ES, EN-US, EN-GB, FR-FR, DE-DE and PT-BR.
+Unlike DEV's earlier footer references, Stage nav and footer both reference the
+available `/{locale}/inspiration-guide/language-selector` fragment. Both
+selectors render. Browser requests stayed within the current locale and all
+requested fragments returned 200; no ES fallback was observed.
+
+The real index returned **3,101 rows across seven 500-row-page requests** at
+offsets 0, 500, 1000, 1500, 2000, 2500 and 3000. The deployed resolver accepted
+the complete dataset with no consistency warnings and verified all six
+translations of `article:turismo-sostenible-principales-tendencias-sostenibilidad-hotelera`:
+
+| Locale | Verified public article |
+| --- | --- |
+| ES-ES | [turismo-sostenible-principales-tendencias-sostenibilidad-hotelera](https://stage--inspiration-guide-stage--iberostar-com.aem.live/es-es/inspiration-guide/turismo-sostenible-principales-tendencias-sostenibilidad-hotelera) |
+| EN-US | [sustainable-tourism-current-trends-hotel-sustainability](https://stage--inspiration-guide-stage--iberostar-com.aem.live/en-us/inspiration-guide/sustainable-tourism-current-trends-hotel-sustainability) |
+| PT-BR | [turismo-sustentavel-principais-tendencias-em](https://stage--inspiration-guide-stage--iberostar-com.aem.live/pt-br/inspiration-guide/turismo-sustentavel-principais-tendencias-em) |
+| EN-GB | [sustainable-tourism-current-trends-hotel-sustainability](https://stage--inspiration-guide-stage--iberostar-com.aem.live/en-gb/inspiration-guide/sustainable-tourism-current-trends-hotel-sustainability) |
+| FR-FR | [tourisme-durable-les-grandes-tendances-de-la-durabilite](https://stage--inspiration-guide-stage--iberostar-com.aem.live/fr-fr/inspiration-guide/tourisme-durable-les-grandes-tendances-de-la-durabilite) |
+| DE-DE | [wichtigste-trends-im-bereich-nachhaltigkeit-von-hotels](https://stage--inspiration-guide-stage--iberostar-com.aem.live/de-de/inspiration-guide/wichtigste-trends-im-bereich-nachhaltigkeit-von-hotels) |
+
+### Header/footer navigation and interactions
+
+**24 real article navigations initiated by synthetic DOM clicks passed**:
+12 through each selector. For both header and footer, testing covered all six
+directed ES/EN-US/PT-BR pairs, plus ES -> EN-GB/FR-FR/DE-DE and each reverse.
+This is not a claim that every possible pair among six locales was exercised.
+Every navigation returned HTTP 200 at its expected public article URL.
+Each open selector contained six verified options and highlighted exactly its
+source article's language. Both selectors use the published translated aliases,
+not homepage substitutes. Unsupported PT-PT/IT-IT/RU-RU options are not authored
+in these Stage selectors.
+
+Separate post-initialization analytics observations confirmed one
+`change_language` event for an ES -> EN-US navigation through each selector:
+`page_language=en-us`, with `event_structure=header` or `footer` respectively.
+Both navigations reached HTTP 200. A temporary in-page `utag.link` recorder
+was restored immediately; downstream analytics delivery was not tested.
+
+Desktop DOM-dispatched Tab/Shift+Tab wrapped focus in both modals; Escape closed
+them and restored trigger focus. **The integrated browser remained hidden
+after `bringToFront()`**, so these are synthetic interaction checks, not visible
+keyboard/pointer, responsive-layout or assistive-technology acceptance.
+Neither current selector exposes currency tabs/buttons, so unaffected currency
+interaction cannot be certified.
+
+### Temporary fault injection and cache behavior
+
+The actual 3,101-row response was used for temporary in-page fetch overrides,
+without changing any remote data. Both selectors and hreflang shared each
+refresh; the original fetch and analytics functions were restored, finishing
+with the real dataset and the original ES article.
+
+| Scenario | Observed outcome in both selectors |
+| --- | --- |
+| Loading | All 12 options had no href, were disabled and prevented clicks; no language events. |
+| HTTP 503 at offset 500 | Two requests, unknown rather than missing, two localized retry announcements, existing seven-link head preserved. |
+| Retry/recovery | One seven-request read shared by both selectors and hreflang; verified links restored without reload. |
+| EN-US removed from the complete fixture | EN-US missing/disabled, clicks prevented, EN-US hreflang and `x-default` absent. |
+| EN-US `noindex` | EN-US verified/navigable but not SEO-eligible; no EN-US hreflang or `x-default`. |
+| Additional EN-US alias with the same identity | EN-US ambiguous/disabled, clicks prevented, localized unavailable messages, no EN-US hreflang or `x-default`. |
+| Current ES record absent | Unknown states, no unverified navigation, existing head preserved. |
+| Original data restored | Both selectors and all seven alternate tags returned to normal. |
+
+All blocked-option analytics observations were empty. Secondary homepage links
+were slashless, including during missing-state testing.
+
+One initial page read transferred an observed **87,567 encoded body bytes**
+across seven HTTP requests. Two additional concurrent resolver consumers plus
+hreflang reinitialization kept the real request count at **7 -> 7**. Seven
+requests here mean one shared paginated index read, not seven duplicate reads.
+These are current-run observations, not a before/after performance comparison;
+task 5.3 stays pending and no LCP/CLS acceptance is claimed.
+
+### SEO and remaining limits
+
+All 24 navigations passed the same checks: unchanged raw/rendered canonical,
+self-reference equal to canonical, and exactly seven reciprocal, deduplicated
+links (`de-DE`, `en-GB`, `en-US`, `es-ES`, `fr-FR`, `pt-BR`, `x-default`).
+URLs use `https://aem-grspre.iberostar.com` and the verified public aliases.
+`x-default` is the EN-US article, never a homepage.
+
+Every raw article response still contained **zero hreflang links**. The Stage
+`.aem.live` host sends `X-Robots-Tag: noindex, nofollow`; its robots.txt has
+`User-agent: *` / `Disallow: /`. The
+[canonical ES URL](https://aem-grspre.iberostar.com/es-es/inspiration-guide/turismo-sostenible-principales-tendencias-sostenibilidad-hotelera)
+returns **HTTP 401**. Consequently, these browser results are not Google
+crawler-rendering evidence, and successful Search Console rendering cannot be
+established on the currently protected targets. Written SEO approval of
+`x-default` and crawler-discovery release gates remain open.
+
+No task checkbox changed; overall OpenSpec progress remains **18/27**.
+No application code changed, so unit tests and full lint were not rerun.
