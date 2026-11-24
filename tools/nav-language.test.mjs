@@ -332,7 +332,7 @@ test('All six locales provide missing explanations, distinct labeled slashless l
       assert.equal(env.click(link), false);
       const description = env.document.getElementById(link.getAttribute('aria-describedby'));
       assert.equal(description.textContent, copy(locale, 'translationMissing'));
-      assert.equal(description.parentElement.style.visibility, 'visible');
+      assert.equal(description.parentElement.hidden, false);
       const landing = description.nextElementSibling;
       assert.equal(landing.getAttribute('href'), `/${LOCALES[index]}/inspiration-guide`);
       assert.equal(landing.textContent, copy(locale, 'translationHome').replace('{language}', LOCALES[index]));
@@ -360,6 +360,69 @@ test('Failure, retry and recovery update every instance without reload and retai
     assert.ok(selector.links.every((link) => link.dataset.translationState === 'unknown'));
   });
   assert.equal(env.warnings.length, 2);
+});
+
+test('Translation details occupy layout space only for missing options across states and selector modes', async (t) => {
+  const pending = deferred();
+  const refresh = deferred();
+  t.after(() => {
+    pending.fulfill({ ok: false, status: 503 });
+    refresh.fulfill({ ok: false, status: 503 });
+  });
+  const rows = [
+    FIXTURE.data.find((row) => row.path === ES),
+    ...['one', 'two'].map((alias) => ({
+      path: `/de-de/inspiration-guide/alias-${alias}`,
+      pageType: 'article',
+      primaryLanguageUrl: '/de-de/inspiration-guide/articles/ocho-tipos-de-inteligencia',
+    })),
+  ];
+  const env = await setup(t, {
+    rows,
+    indexResponse: (call) => {
+      if (call === 1) return pending.promise;
+      if (call === 2) return refresh.promise;
+      return {
+        ok: true,
+        json: async () => ({ total: FIXTURE.data.length, offset: 0, data: FIXTURE.data }),
+      };
+    },
+  });
+  const style = env.document.createElement('style');
+  style.textContent = await readFile(resolve(ROOT, 'blocks/nav-language/nav-language.css'), 'utf8');
+  env.document.head.append(style);
+  const selectors = await Promise.all(['header', 'footer'].flatMap((location) => [
+    env.mount({ location }),
+    env.mount({ location, locales: ['en-us'] }),
+  ]));
+  const assertDetails = () => {
+    selectors.forEach(({ links }) => links.forEach((link) => {
+      const missing = link.dataset.translationState === 'missing';
+      const details = link.nextElementSibling;
+      assert.equal(details.hidden, !missing);
+      assert.equal(env.window.getComputedStyle(details).display, missing ? 'grid' : 'none');
+      assert.equal(details.style.visibility, '');
+    }));
+  };
+  assertDetails();
+  pending.fulfill({ ok: true, json: async () => ({ total: rows.length, offset: 0, data: rows }) });
+  await flush();
+  assert.equal(selectors[0].links[0].dataset.translationState, 'ambiguous');
+  assert.equal(selectors[1].links[0].dataset.translationState, 'missing');
+  assertDetails();
+
+  selectors[0].retry.click();
+  assert.equal(selectors[1].links[0].dataset.translationState, 'loading');
+  assertDetails();
+  refresh.fulfill({ ok: false, status: 503 });
+  await flush();
+  assert.equal(selectors[1].links[0].dataset.translationState, 'unknown');
+  assertDetails();
+
+  selectors[0].retry.click();
+  await flush();
+  assert.equal(selectors[1].links[0].dataset.translationState, 'verified');
+  assertDetails();
 });
 
 test('User retry recovers in place, shares one refresh and restores focus without layout structure changes', async (t) => {

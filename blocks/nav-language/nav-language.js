@@ -326,6 +326,7 @@ async function connectArticleOptions(links, container, instanceId, focusFallback
   links.forEach(({ locale, label, anchor }, index) => {
     const details = document.createElement('span');
     details.className = 'nav-language-translation-details';
+    details.hidden = true;
     const explanation = document.createElement('span');
     explanation.id = `nav-language-missing-${instanceId}-${index}`;
     explanation.textContent = copy.missing;
@@ -370,7 +371,7 @@ async function connectArticleOptions(links, container, instanceId, focusFallback
         anchor.setAttribute('aria-describedby', missing
           ? `nav-language-missing-${instanceId}-${index}` : status.id);
       }
-      anchor.nextElementSibling.style.visibility = missing ? 'visible' : 'hidden';
+      anchor.nextElementSibling.hidden = !missing;
     });
     if (restoreFocus) focusFallback().focus();
   };

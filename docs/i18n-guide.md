@@ -8,8 +8,11 @@ loading, results and retries. Only verified article paths are navigable, includi
 published `noindex` translations. Missing options remain visible and disabled with
 an accessible explanation and a separate, explicitly labeled locale homepage link.
 Ambiguous or unknown options never navigate; failed or unverified lookups offer
-a nonblocking retry without reloading. Status messages, retry space and missing
-details reserve their layout space across state changes.
+a nonblocking retry without reloading. Status messages and retry space reserve
+their layout space across state changes. Per-option missing details use the
+`hidden` attribute and `display: none` when not applicable, preserving the
+original spacing between language buttons. They enter the layout only for
+confirmed missing translations.
 
 The six locale `placeholders.json` files provide `translationLoading`,
 `translationMissing`, `translationUnavailable`, `translationFailed`,

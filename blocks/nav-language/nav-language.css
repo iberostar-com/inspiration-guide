@@ -281,9 +281,12 @@ body.nav-language-modal-open {
   display: grid;
   gap: 4px;
   margin-top: 8px;
-  visibility: hidden;
   font-size: 12px;
   line-height: 1.4;
+}
+
+.nav-language-translation-details[hidden] {
+  display: none;
 }
 
 .nav-language-translation-status {
