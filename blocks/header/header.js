@@ -298,6 +298,7 @@ export default async function decorate(block) {
       [...node.attributes].forEach((attr) => {
         if (attr.name.startsWith('data-aue-')) node.removeAttribute(attr.name);
       });
+      if (node.matches('img')) node.setAttribute('loading', 'eager');
     });
     return clone;
   };

@@ -5,6 +5,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, SourceTextModule } from 'node:vm';
 import test from 'node:test';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { JSDOM } from 'jsdom';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const AUTHOR = 'https://author-p179213-e1886364.adobeaemcloud.com';
@@ -579,6 +581,36 @@ test('Editorial article grid and blog split list match authored and mapped paths
   assert.deepEqual(Array.from(byTag, (article) => article.title), ['Related']);
   assert.deepEqual(Array.from(byCategory, (article) => article.title), ['Related']);
   assert.equal(byTag[0].href, '/content/inspiration-guide/es-es/inspiration-guide/articles/related.html');
+});
+
+test('Blog featured and list images load eagerly while author images remain lazy', async (t) => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    url: 'https://www.iberostar.com/es-es/inspiration-guide/',
+  });
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  const entry = 'blocks/blog-split-list/blog-split-list.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const blog = await load(entry, dom.window.location.href, {
+    document: {
+      querySelector: document.querySelector.bind(document),
+      createElement: document.createElement.bind(document),
+      createTextNode: document.createTextNode.bind(document),
+    },
+    stubs: { [resolve(ROOT, entry)]: `${source}\nexport { createFeatured, createListItem };` },
+  });
+  const item = {
+    title: 'Article',
+    href: '/es-es/inspiration-guide/article',
+    image: '/article.jpg',
+    authorImage: '/author.jpg',
+    authorName: 'Author',
+  };
+  const featured = blog.createFeatured(item, 'Read', '');
+  const listItem = blog.createListItem(item, 'Read');
+  assert.equal(featured.querySelector('.blog-split-media img').getAttribute('loading'), 'eager');
+  assert.equal(listItem.querySelector('.blog-split-item-media img').getAttribute('loading'), 'eager');
+  assert.equal(featured.querySelector('.blog-split-author img').getAttribute('loading'), 'lazy');
 });
 
 test('Content references map article, category and tag paths for all configured locales', async () => {
