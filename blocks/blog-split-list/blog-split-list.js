@@ -781,6 +781,7 @@ function createListItem(item, ctaLabel, titleTagName = 'h3') {
     const media = document.createElement('div');
     media.className = 'blog-split-item-media';
     appendImage(media, item, {
+      eager: true,
       preset: 'blog-split-list-item',
     });
     article.append(media);

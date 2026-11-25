@@ -120,6 +120,10 @@ function hideSource(block) {
   getSourceRows(block).forEach((row) => row.classList.add('header-brand-source'));
 }
 
+function isInHeader(block) {
+  return block.closest('[data-block-name="header"]') !== null;
+}
+
 export default function decorate(block) {
   block.querySelector(':scope > .header-brand-content')?.remove();
 
@@ -146,6 +150,8 @@ export default function decorate(block) {
   link.className = 'header-brand-link';
   link.setAttribute('aria-label', label);
 
+  const inHeader = isInHeader(block);
+
   const appendLogo = (logo, modifier) => {
     if (!logo) return;
     // Strip authoring instrumentation from the rendered copy so Universal Editor
@@ -158,7 +164,7 @@ export default function decorate(block) {
     const image = logo.matches('img') ? logo : logo.querySelector('img');
     if (image) {
       image.alt = logoAlt;
-      image.loading = 'eager';
+      image.loading = inHeader ? 'eager' : 'lazy';
     }
     const wrapper = document.createElement('span');
     wrapper.className = `header-brand-logo header-brand-logo-${modifier}`;
