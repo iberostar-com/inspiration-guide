@@ -10,7 +10,7 @@ const DEFAULT_CONFIG = {
     // Huella Tealium. Merkle debe confirmar si dev/qa usan otra URL o si el
     // entorno se resuelve por profile dentro de Tealium iQ (plan 3.1).
     // Override sin deploy via metadata "tealium-utag-src".
-    utagSrc: 'https://tags.iberostar.com/core/prod/utag.js',
+    utagSrc: '',
   },
   dynamicMedia: {
     enabled: false,
