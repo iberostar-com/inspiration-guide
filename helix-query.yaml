@@ -19,6 +19,12 @@ indices:
       title:
         select: head > meta[property="og:title"]
         value: attribute(el, "content")
+      contentTitle:
+        selectFirst: head > meta[name="content-title"], head > meta[name="jcr:title"]
+        value: attribute(el, "content")
+      categoryTitle:
+        selectFirst: main .category-hero [data-aue-prop="title"], main .category-hero > div:nth-child(2) > div:last-child
+        value: textContent(el)
       description:
         select: head > meta[name="description"]
         value: attribute(el, "content")

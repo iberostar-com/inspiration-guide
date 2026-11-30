@@ -1,5 +1,28 @@
 # Inspiration Guide Architecture
 
+## Category display titles
+
+- Category labels in breadcrumbs, article lists and the article detail hero use
+  the authored `content-title` / `jcr:title`, not the SEO `og:title` / Page Title.
+- `query-index.json` keeps its existing SEO `title` column. `contentTitle` holds
+  the authored title metadata; `categoryTitle` extracts the category hero's
+  authored title for pages whose AEM delivery does not expose that metadata.
+- `taxonomyTitle()` shares this resolution across listing blocks and the detail
+  hero. While older index rows lack the new columns, it fetches each required
+  category landing at most once per page. Missing titles or failed requests are
+  logged and callers retain their slug-derived category label, never the SEO title.
+- Breadcrumb Title and Navigation Title overrides remain supported.
+- `head.html` preserves an explicit content title without synthesizing it from
+  `og:title` or the browser title. SEO metadata retains its independent values.
+- `category-hero` and `hero-tag-name` keep explicit block titles first. With an
+  empty block title, they use the shared content title, then a taxonomy-derived
+  label from metadata or the typed page URL (including mapped and Author URLs).
+  Neither block uses SEO titles as a fallback.
+- After deployment, reindex category pages to populate the new columns and avoid
+  the temporary HTML-fetch fallback. For an exact AEM page Title independent of
+  the hero copy, the AEM delivery must expose `jcr:title` as `content-title` metadata.
+  This repository cannot change that backend export.
+
 ## Scope
 
 - Repo reviewed on branch `main`.

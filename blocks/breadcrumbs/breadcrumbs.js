@@ -2,6 +2,7 @@ import { getMetadata } from '../../scripts/aem.js';
 import { tagTitle } from '../../scripts/iberostar/tag-label.js';
 import { getTranslation } from '../../scripts/iberostar/i18n.js';
 import { toPageHref } from '../../scripts/iberostar/page-links.js';
+import getContentTitle from '../../scripts/iberostar/content-title.js';
 
 const LOCALE_PATTERN = /^[a-z]{2}-[a-z]{2}$/i;
 const CONTENT_PREFIX_PATTERN = /^\/content\/[^/]+/;
@@ -91,10 +92,10 @@ function toLabel(segment) {
 function getTitleFallback() {
   return getMetadata(BREADCRUMB_TITLE_META)
     || getMetadata(NAVIGATION_TITLE_META)
-    || document.querySelector('h1')?.textContent?.trim()
-    || getMetadata('content-title')
-    || getMetadata('og:title')
-    || document.title?.split('|')?.[0]?.trim()
+    || getContentTitle(document)
+    || (getMetadata('page-type') !== 'category' ? (
+      getMetadata('og:title') || document.title?.split('|')?.[0]?.trim()
+    ) : '')
     || '';
 }
 
@@ -155,9 +156,10 @@ async function fetchPageBreadcrumbData(path) {
       return {
         title: getMetaFromDocument(doc, BREADCRUMB_TITLE_META)
           || getMetaFromDocument(doc, NAVIGATION_TITLE_META)
-          || doc.querySelector('h1')?.textContent?.trim()
-          || getMetaFromDocument(doc, 'og:title')
-          || doc.title?.split('|')?.[0]?.trim()
+          || getContentTitle(doc)
+          || (getMetaFromDocument(doc, 'page-type') !== 'category' ? (
+            getMetaFromDocument(doc, 'og:title') || doc.title?.split('|')?.[0]?.trim()
+          ) : '')
           || '',
         visible: !isFalseValue(getMetaFromDocument(doc, BREADCRUMB_VISIBLE_META)),
       };
