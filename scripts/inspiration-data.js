@@ -918,7 +918,7 @@ export function getDataMode() {
 
 // Upgrades each article's category label to the Title of its category landing
 // page when it exists; otherwise the slug-derived label from normalizeArticle stays.
-async function withCategoryTitles(articles) {
+export async function withCategoryTitles(articles) {
   return Promise.all(articles.map(async (article) => {
     const reference = article.categoryUrl || article.categoryPath;
     if (!reference) return article;
