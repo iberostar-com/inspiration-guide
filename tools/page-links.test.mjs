@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createContext, SourceTextModule } from 'node:vm';
+import { createContext, runInContext, SourceTextModule } from 'node:vm';
 import test from 'node:test';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { JSDOM } from 'jsdom';
@@ -46,12 +46,287 @@ function loadLinks(href, options) {
   return load('scripts/iberostar/page-links.js', href, options);
 }
 
+test('Head metadata never copies the SEO Page Title into content-title', async () => {
+  const head = await readFile(resolve(ROOT, 'head.html'), 'utf8');
+  const script = head.match(/<script nonce="aem">([\s\S]*?)<\/script>/)[1];
+  const dom = new JSDOM('<head><title>SEO Page Title</title><meta property="og:title" content="SEO Page Title"></head>', {
+    runScripts: 'outside-only',
+  });
+  runInContext(script, dom.getInternalVMContext());
+  assert.equal(dom.window.document.querySelector('meta[name="content-title"]'), null);
+  assert.equal(dom.window.document.title, 'SEO Page Title');
+  const title = dom.window.document.createElement('meta');
+  title.name = 'jcr:title';
+  title.content = 'Estados Unidos';
+  dom.window.document.head.append(title);
+  runInContext(script, dom.getInternalVMContext());
+  assert.equal(dom.window.document.querySelector('meta[name="content-title"]').content, 'Estados Unidos');
+  assert.equal(dom.window.document.querySelector('meta[property="og:title"]').content, 'SEO Page Title');
+});
+
+test('Category content title never falls back to SEO and prioritizes AEM Title over hero copy', async () => {
+  const titles = await load('scripts/iberostar/content-title.js', 'https://www.iberostar.com/es-es/inspiration-guide/');
+  const dom = new JSDOM(`<head><title>SEO title</title>
+    <meta property="og:title" content="SEO title"></head><body><main>
+    <div class="category-hero"><div><div>Destinos</div></div>
+    <div><div>Estados Unidos</div></div></div></main></body>`);
+  assert.equal(titles.default(dom.window.document), 'Estados Unidos');
+  const meta = dom.window.document.createElement('meta');
+  meta.name = 'content-title';
+  meta.content = 'AEM Title';
+  dom.window.document.head.append(meta);
+  assert.equal(titles.default(dom.window.document), 'AEM Title');
+  dom.window.document.querySelector('main').remove();
+  meta.remove();
+  assert.equal(titles.default(dom.window.document), '');
+});
+
+test('Category hero preserves authored titles and never falls back to SEO for empty titles', async () => {
+  const cases = [
+    { title: 'Authored title', meta: '<meta name="content-title" content="AEM Title">', expected: 'Authored title' },
+    { positional: true, title: 'Positional title', expected: 'Positional title' },
+    { meta: '<meta name="content-title" content="AEM Title">', expected: 'AEM Title' },
+    { meta: '<meta name="jcr:title" content="AEM Title">', expected: 'AEM Title' },
+    { meta: '<meta name="article-category" content="inspiration-guide:categorias/destinos/estados-unidos">', expected: 'Estados Unidos' },
+    { meta: '<meta name="page-type" content="category">', expected: 'Estados Unidos' },
+    { href: `${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide/category/destinos/estados-unidos.html`, expected: 'Estados Unidos' },
+    { meta: '<meta name="article-category-path" content="inspiration-guide:categorias/destinos/estados-unidos,inspiration-guide:categorias/destinos/mexico">', expected: 'Estados Unidos' },
+  ];
+  await Promise.all(cases.map(async ({
+    title = '', meta = '', expected, positional = false, href,
+  }) => {
+    const dom = new JSDOM(`<head><title>SEO title | Inspiration Guide</title>
+      <meta property="og:title" content="SEO title | Inspiration Guide">${meta}</head>
+      <body><main><div class="category-hero">
+      <div><div>Destinos</div></div>
+      <div><div${positional ? '' : ' data-aue-prop="title"'}>${title}</div></div>
+      <div><div>Description</div></div><div><div>h2</div></div></div></main></body>`);
+    const block = dom.window.document.querySelector('.category-hero');
+    const source = block.children[1];
+    const hero = await load('blocks/category-hero/category-hero.js', href || 'https://www.iberostar.com/es-es/inspiration-guide/destinos/estados-unidos', {
+      document: {
+        head: dom.window.document.head,
+        querySelector: dom.window.document.querySelector.bind(dom.window.document),
+        createElement: dom.window.document.createElement.bind(dom.window.document),
+      },
+      stubs: {
+        [resolve(ROOT, 'scripts/iberostar/taxonomy.js')]: 'export async function taxonomyTitle() { return ""; }',
+        [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export async function getTranslation(key, fallback) { return fallback; }',
+        [resolve(ROOT, 'scripts/iberostar/placeholders.js')]: 'export function getPlaceholder(key, fallback) { return fallback; }',
+      },
+    });
+    await hero.default(block);
+    assert.equal(block.querySelector('h1').textContent, expected);
+    assert.equal(block.children[1], source);
+    assert.equal(dom.window.document.title, 'SEO title | Inspiration Guide');
+    await hero.default(block);
+    assert.equal(block.querySelectorAll('h1').length, 1);
+    assert.equal(block.querySelector('h1').textContent, expected);
+  }));
+});
+
+test('Tag name hero prioritizes authored and content titles over taxonomy labels, never SEO', async () => {
+  const cases = [
+    { title: 'Authored title', meta: '<meta name="content-title" content="AEM Title">', expected: 'Authored title' },
+    { positional: true, title: 'Positional title', expected: 'Positional title' },
+    { meta: '<meta name="content-title" content="AEM Title">', expected: 'AEM Title' },
+    { meta: '<meta name="jcr:title" content="AEM Title">', expected: 'AEM Title' },
+    { meta: '<meta name="article-tags" content="inspiration-guide:tags/playa-de-palma">', expected: 'Playa de Palma' },
+    { meta: '<meta name="page-type" content="tag">', expected: 'Playa de Palma' },
+    { href: `${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide/tag/playa-de-palma.html`, expected: 'Playa de Palma' },
+    {
+      href: 'https://www.iberostar.com/es-es/inspiration-guide/category/destinos/estados-unidos',
+      expected: 'Estados Unidos',
+    },
+  ];
+  await Promise.all(cases.map(async ({
+    title = '', meta = '', expected, positional = false, href,
+  }) => {
+    const dom = new JSDOM(`<head><title>SEO title | Inspiration Guide</title>
+      <meta property="og:title" content="SEO title | Inspiration Guide">${meta}</head>
+      <body><main><div class="hero-tag-name">
+      <div><div${positional ? '' : ' data-aue-prop="title"'}>${title}</div></div>
+      <div><div data-aue-prop="titleHeading">h3</div></div></div></main></body>`);
+    const block = dom.window.document.querySelector('.hero-tag-name');
+    const source = block.children[0];
+    const hero = await load('blocks/hero-tag-name/hero-tag-name.js', href || 'https://www.iberostar.com/es-es/inspiration-guide/playa-de-palma', {
+      document: {
+        querySelector: dom.window.document.querySelector.bind(dom.window.document),
+        createElement: dom.window.document.createElement.bind(dom.window.document),
+      },
+    });
+    hero.default(block);
+    assert.equal(block.querySelector('h3').textContent, expected);
+    assert.equal(block.children[0], source);
+    assert.equal(dom.window.document.title, 'SEO title | Inspiration Guide');
+  }));
+});
+
+test('Taxonomy resolves all localized category names from old index rows, caching HTML fetches', async () => {
+  await Promise.all(LOCALES.map(async (locale) => {
+    const path = `/${locale}/inspiration-guide/destinos/estados-unidos`;
+    const name = `Category name ${locale}`;
+    const requests = [];
+    const dom = new JSDOM();
+    const taxonomy = await load('scripts/iberostar/taxonomy.js', `https://www.iberostar.com/${locale}/inspiration-guide/story`, {
+      DOMParser: dom.window.DOMParser,
+      fetch: async (url) => {
+        requests.push(url);
+        if (url === '/query-index.json') {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [
+                { path, pageType: 'category', title: 'SEO title | Inspiration Guide' },
+                { path: '/xx-xx/inspiration-guide/destinos/estados-unidos', pageType: 'category', title: 'Wrong locale' },
+              ],
+            }),
+          };
+        }
+        assert.equal(url, path);
+        return {
+          ok: true,
+          text: async () => `<main><div class="category-hero">
+          <div><div>Destinos</div></div><div><div>${name}</div></div>
+          </div></main>`,
+        };
+      },
+    });
+    const labels = await Promise.all([
+      taxonomy.taxonomyTitle(path),
+      taxonomy.tagDisplayTitle('inspiration-guide:categorías/destinos/estados-unidos'),
+      taxonomy.taxonomyTitle('/category/destinos/estados-unidos'),
+    ]);
+    labels.forEach((label) => assert.equal(label, name));
+    assert.deepEqual(requests, ['/query-index.json', path]);
+  }));
+});
+
+test('New taxonomy columns avoid HTML fetches and keep SEO metadata independent', async () => {
+  const taxonomy = await load('scripts/iberostar/taxonomy.js', 'https://www.iberostar.com/es-es/inspiration-guide/story', {
+    fetch: async (url) => {
+      assert.equal(url, '/query-index.json');
+      return {
+        ok: true,
+        json: async () => ({
+          data: [
+            {
+              path: '/es-es/inspiration-guide/destinos/estados-unidos',
+              pageType: 'category',
+              title: 'SEO title',
+              contentTitle: 'Estados Unidos',
+              categoryTitle: 'Different hero copy',
+            },
+            {
+              path: '/es-es/inspiration-guide/destinos/mexico',
+              pageType: 'category',
+              title: 'Mexico SEO',
+              categoryTitle: 'Mexico',
+            },
+            { path: '/es-es/inspiration-guide/travel', pageType: 'tag', title: 'Travel' },
+          ],
+        }),
+      };
+    },
+  });
+  assert.equal(await taxonomy.taxonomyTitle('inspiration-guide:categorías/destinos/estados-unidos'), 'Estados Unidos');
+  assert.equal(await taxonomy.taxonomyTitle('inspiration-guide:categorías/destinos/mexico'), 'Mexico');
+  assert.equal(await taxonomy.tagDisplayTitle('inspiration-guide:tags/travel'), 'Travel');
+});
+
+test('Unavailable category pages retain slug labels, never SEO titles', async () => {
+  const taxonomy = await load('scripts/iberostar/taxonomy.js', 'https://www.iberostar.com/es-es/inspiration-guide/story', {
+    fetch: async (url) => (url === '/query-index.json'
+      ? {
+        ok: true,
+        json: async () => ({
+          data: [{
+            path: '/es-es/inspiration-guide/destinos/estados-unidos',
+            pageType: 'category',
+            title: 'SEO title',
+          }],
+        }),
+      }
+      : { ok: false, status: 404 }),
+  });
+  assert.equal(await taxonomy.taxonomyTitle('inspiration-guide:categorías/destinos/estados-unidos'), '');
+  assert.equal(await taxonomy.tagDisplayTitle('inspiration-guide:categorías/destinos/estados-unidos'), 'Estados Unidos');
+});
+
+test('Breadcrumbs use authored raw category title before SEO, preserving explicit overrides', async () => {
+  const entry = 'blocks/breadcrumbs/breadcrumbs.js';
+  const source = await readFile(resolve(ROOT, entry), 'utf8');
+  const dom = new JSDOM(`<head><meta name="page-type" content="category">
+    <meta property="og:title" content="SEO title"></head><body><main>
+    <div class="category-hero"><div><div>Destinos</div></div>
+    <div><div>Estados Unidos</div></div></div></main></body>`);
+  const breadcrumbs = await load(entry, 'https://www.iberostar.com/es-es/inspiration-guide/destinos/estados-unidos', {
+    document: {
+      head: dom.window.document.head,
+      querySelector: dom.window.document.querySelector.bind(dom.window.document),
+      querySelectorAll: dom.window.document.querySelectorAll.bind(dom.window.document),
+    },
+    DOMParser: dom.window.DOMParser,
+    fetch: async () => ({
+      ok: true,
+      text: async () => dom.serialize(),
+    }),
+    stubs: {
+      [resolve(ROOT, entry)]: `${source}\nexport { getTitleFallback, fetchPageBreadcrumbData };`,
+      [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export async function getTranslation(key, fallback) { return fallback; }',
+    },
+  });
+  assert.equal(breadcrumbs.getTitleFallback(), 'Estados Unidos');
+  const parent = await breadcrumbs.fetchPageBreadcrumbData('/es-es/inspiration-guide/destinos');
+  assert.equal(parent.title, 'Estados Unidos');
+  const override = dom.window.document.createElement('meta');
+  override.name = 'breadcrumb-title';
+  override.content = 'Explicit breadcrumb';
+  dom.window.document.head.append(override);
+  assert.equal(breadcrumbs.getTitleFallback(), 'Explicit breadcrumb');
+});
+
 test('Confirmed article failure resolves to the real Author resource', async () => {
   const links = await loadLinks(`${AUTHOR}/content/inspiration-guide/es-es/inspiration-guide.html`);
   assert.equal(
     links.toPageHref(`/es-es/inspiration-guide/${SLUG}`, { pageType: 'article' }),
     `/content/inspiration-guide/es-es/inspiration-guide/articles/${SLUG}.html`,
   );
+});
+
+test('Manual article grid resolves category references and replaces the card pretitle', async () => {
+  const dom = new JSDOM(`<main><div class="editorial-article-grid">
+    <div><div data-aue-prop="mode">manual</div></div>
+    <div><div data-aue-prop="manualArticle1"><a href="/es-es/inspiration-guide/story">Story</a></div></div>
+    </div></main>`);
+  const article = {
+    path: '/es-es/inspiration-guide/story',
+    title: 'Story',
+    image: '/image.jpg',
+    category: 'SEO category title',
+    categoryUrl: '/es-es/inspiration-guide/destinos/estados-unidos',
+    visible: true,
+  };
+  const grid = await load('blocks/editorial-article-grid/editorial-article-grid.js', 'https://www.iberostar.com/es-es/inspiration-guide/', {
+    document: {
+      head: dom.window.document.head,
+      querySelector: dom.window.document.querySelector.bind(dom.window.document),
+      createElement: dom.window.document.createElement.bind(dom.window.document),
+      createTextNode: dom.window.document.createTextNode.bind(dom.window.document),
+    },
+    stubs: {
+      [resolve(ROOT, 'scripts/inspiration-data.js')]: `export async function getArticles() { return [${JSON.stringify(article)}]; } export function normalizeArticlePath(a) { return typeof a === 'string' ? a : a.path; }`,
+      [resolve(ROOT, 'scripts/iberostar/media.js')]: 'export function createResponsiveImage() { return document.createElement("img"); }',
+      [resolve(ROOT, 'scripts/iberostar/taxonomy.js')]: `export async function taxonomyTitle(ref) { return ref === '${article.categoryUrl}' ? 'Estados Unidos' : ''; }`,
+      [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export async function getTranslation(key, fallback) { return fallback; }',
+      [resolve(ROOT, 'scripts/scripts.js')]: 'export function moveInstrumentation() {}',
+    },
+  });
+  const block = dom.window.document.querySelector('.editorial-article-grid');
+  await grid.default(block);
+  assert.equal(block.querySelector('.editorial-article-grid-card-pretitle').textContent, 'Estados Unidos');
+  assert.equal(block.querySelector('.editorial-article-grid-card-title').textContent, 'Story');
+  assert.ok(block.querySelector('[data-aue-prop="manualArticle1"]'));
 });
 
 test('Explicit destination types resolve all six locales, including nested categories', async () => {

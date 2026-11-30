@@ -585,6 +585,7 @@ async function getManualItems(block) {
           href,
           title,
           pretitle: fetchedItem?.category || indexedItem?.category || '',
+          categoryRef: fetchedItem?.categoryRef || indexedItem?.categoryRef || '',
           image: fetchedItem?.image || indexedItem?.image || '',
           imageAlt: fetchedItem?.imageAlt || indexedItem?.imageAlt || '',
           sourceProp: item.sourceProp,
@@ -775,7 +776,10 @@ export default async function decorate(block) {
   // when the landing does not exist.
   await Promise.all(items.filter(Boolean).map(async (item) => {
     const title = await taxonomyTitle(item.categoryRef);
-    if (title) item.category = title;
+    if (title) {
+      item.category = title;
+      if (item.pretitle) item.pretitle = title;
+    }
   }));
 
   if (!hasRenderableCards(items)) {

@@ -3,6 +3,8 @@ import { tagTitle } from '../../scripts/iberostar/tag-label.js';
 import { taxonomyTitle } from '../../scripts/iberostar/taxonomy.js';
 import { getTranslation } from '../../scripts/iberostar/i18n.js';
 import { getPlaceholder } from '../../scripts/iberostar/placeholders.js';
+import getContentTitle from '../../scripts/iberostar/content-title.js';
+import { getTypedPageSuffix } from '../../scripts/iberostar/page-links.js';
 
 const MAX_SUBCATEGORIES = 9;
 const HEADING_TAGS = new Set(['h2', 'h3', 'h4', 'h5', 'h6']);
@@ -51,11 +53,12 @@ function labelFromHref(href) {
 }
 
 function getTitleFallback() {
-  return document.querySelector('h1')?.textContent?.trim()
-    || getMetadata('content-title')
-    || getMetadata('og:title')
-    || document.title?.split('|')?.[0]?.trim()
-    || '';
+  return getContentTitle(document)
+    || labelFromHref(
+      (getMetadata('article-category-path')
+        || getMetadata('article-category')
+        || getTypedPageSuffix('category')).split(',')[0].trim(),
+    );
 }
 
 async function getUiString(key, fallback) {

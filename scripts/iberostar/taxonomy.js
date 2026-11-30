@@ -1,4 +1,6 @@
 import { tagTitle } from './tag-label.js';
+import getContentTitle from './content-title.js';
+import { toPageHref } from './page-links.js';
 
 const REQUEST_CACHE = new Map();
 let taxonomyPromise = null;
@@ -76,6 +78,28 @@ function fetchIndex(url) {
   return promise;
 }
 
+function fetchCategoryTitle(path) {
+  const url = toPageHref(path, { pageType: 'category' });
+  if (REQUEST_CACHE.has(url)) return REQUEST_CACHE.get(url);
+
+  const promise = (async () => {
+    try {
+      const response = await fetch(url, { headers: { Accept: 'text/html' } });
+      if (!response.ok) throw new Error(`Category title fetch failed (${response.status}) for ${url}`);
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const title = getContentTitle(doc);
+      if (!title) throw new Error(`Missing category content title for ${url}`);
+      return title;
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.warn('[taxonomy] Unable to resolve category content title', error);
+      return '';
+    }
+  })();
+  REQUEST_CACHE.set(url, promise);
+  return promise;
+}
+
 // Loads the published index once and maps every tag/category landing to its Title.
 // Fails soft (empty map) when the index is unreachable, e.g. inside Universal Editor.
 async function loadTaxonomy() {
@@ -97,10 +121,15 @@ async function loadTaxonomy() {
         || (landing && ['category', 'tag'].includes(pageType)
           ? `/${pageType}/${landing[1]}`
           : '');
-      const title = `${row.title || ''}`.trim();
-      if (key && title) {
-        if (!map.has(key)) map.set(key, title);
-        map.set(path.replace(/\/$/, ''), title);
+      if (key) {
+        const landingData = {
+          path,
+          category: pageType === 'category' || key.startsWith('/category/'),
+          contentTitle: `${row.contentTitle || row.categoryTitle || ''}`.trim(),
+          title: `${row.title || ''}`.trim(),
+        };
+        if (!map.has(key)) map.set(key, landingData);
+        map.set(path.replace(/\/$/, ''), landingData);
       }
     });
 
@@ -116,7 +145,12 @@ export async function taxonomyTitle(value) {
   const key = taxonomyKey(value);
   const map = await loadTaxonomy();
   const path = `${value || ''}`.split(/[?#]/)[0].replace(/\.html$/, '').replace(/\/$/, '');
-  return map.get(path) || map.get(key) || '';
+  const landing = map.get(path) || map.get(key);
+  if (!landing) return '';
+  if (landing.contentTitle) return landing.contentTitle;
+  // Old index rows only contain SEO titles. Resolve the authored category name
+  // once per landing until the new columns have been reindexed.
+  return landing.category ? fetchCategoryTitle(landing.path) : landing.title;
 }
 
 // Landing Title when it exists, otherwise the slug-derived label.

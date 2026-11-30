@@ -29,9 +29,8 @@
       });
     };
 
-    const contentTitle = readMeta('meta[property="og:title"]')
-      || readMeta('meta[name="jcr:title"]')
-      || document.title?.trim();
+    const contentTitle = readMeta('meta[name="content-title"]')
+      || readMeta('meta[name="jcr:title"]');
     const contentDesc = readMeta('meta[name="description"]')
       || readMeta('meta[property="og:description"]')
       || readMeta('meta[name="jcr:description"]');

@@ -1,4 +1,6 @@
 import { tagTitle } from '../../scripts/iberostar/tag-label.js';
+import getContentTitle from '../../scripts/iberostar/content-title.js';
+import { getTypedPageSuffix } from '../../scripts/iberostar/page-links.js';
 
 // levels an author may have configured in content
 const HEADING_TOKENS = new Set(['h1', 'h2', 'h3']);
@@ -41,18 +43,11 @@ function getCurrentTag() {
   );
   if (fromMeta) return fromMeta;
 
-  const segments = window.location.pathname.split('/').filter(Boolean);
-  const idx = Math.max(segments.indexOf('tag'), segments.indexOf('category'));
-  if (idx < 0) return '';
-  return decodeURIComponent(segments[idx + 1] || '').replace(/\.html?$/i, '').toLowerCase();
+  return normalizeSlug(getTypedPageSuffix('tag') || getTypedPageSuffix('category'));
 }
 
 function tagLabel(slug) {
   return tagTitle(slug);
-}
-
-function getPageTitle() {
-  return document.title?.split('|')[0]?.trim() || '';
 }
 
 export default function decorate(block) {
@@ -68,7 +63,7 @@ export default function decorate(block) {
       return text && !isHeadingToken(text);
     })?.textContent?.trim()
     || '';
-  const title = authored || getPageTitle() || tagLabel(getCurrentTag());
+  const title = authored || getContentTitle(document) || tagLabel(getCurrentTag());
 
   rows.forEach((row) => {
     row.classList.add('hero-tag-name-source');
