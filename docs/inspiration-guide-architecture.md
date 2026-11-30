@@ -11,6 +11,11 @@
   hero. While older index rows lack the new columns, it fetches each required
   category landing at most once per page. Missing titles or failed requests are
   logged and callers retain their slug-derived category label, never the SEO title.
+- `blog-split-list` also applies the shared `withCategoryTitles()` helper to
+  manually authored article rows, for both the featured article and latest list.
+  A resolved category landing name replaces the manual category label; if the
+  landing cannot be resolved, the existing authored label is preserved. Automatic
+  lists and manual article references already receive resolved names from `getArticles()`.
 - Breadcrumb Title and Navigation Title overrides remain supported.
 - `head.html` preserves an explicit content title without synthesizing it from
   `og:title` or the browser title. SEO metadata retains its independent values.

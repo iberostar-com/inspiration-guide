@@ -858,6 +858,74 @@ test('Editorial article grid and blog split list match authored and mapped paths
   assert.equal(byTag[0].href, '/content/inspiration-guide/es-es/inspiration-guide/articles/related.html');
 });
 
+test('Blog manual rows resolve category names for featured and latest articles without loading the article index', async () => {
+  const categoryPath = '/es-es/inspiration-guide/destinos/estados-unidos';
+  await Promise.all([true, false].map(async (indexedTitle) => {
+    const articleRow = (index, category, categoryUrl) => `<div data-aue-model="blog-split-list-article">
+      <div data-aue-prop="article_placement">${index === 1 ? 'featured' : 'latest'}</div>
+      <div data-aue-prop="article_title">Article ${index}</div>
+      <div data-aue-prop="article_category">${category}</div>
+      <div data-aue-prop="article_categoryUrl">${categoryUrl ? `<a href="${categoryUrl}">${categoryUrl}</a>` : ''}</div>
+      <div data-aue-prop="article_url"><a href="/es-es/inspiration-guide/story-${index}">Article</a></div>
+      </div>`;
+    const dom = new JSDOM(`<head><title>Unchanged SEO title</title></head><main>
+      <div class="blog-split-list">
+      ${articleRow(1, 'Estados Unidos, SEO title | Inspiration Guide', categoryPath)}
+      ${articleRow(2, 'Estados Unidos, SEO title | Inspiration Guide', categoryPath)}
+      ${articleRow(3, 'Custom authored category', '')}
+      </div></main>`);
+    const block = dom.window.document.querySelector('.blog-split-list');
+    const sources = [...block.children];
+    const requests = [];
+    const blog = await load('blocks/blog-split-list/blog-split-list.js', 'https://www.iberostar.com/es-es/inspiration-guide/', {
+      document: {
+        head: dom.window.document.head,
+        querySelector: dom.window.document.querySelector.bind(dom.window.document),
+        createElement: dom.window.document.createElement.bind(dom.window.document),
+        createTextNode: dom.window.document.createTextNode.bind(dom.window.document),
+      },
+      DOMParser: dom.window.DOMParser,
+      fetch: async (url) => {
+        requests.push(url);
+        if (url === '/query-index.json') {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [{
+                path: categoryPath,
+                pageType: 'category',
+                title: 'Estados Unidos, SEO title | Inspiration Guide',
+                contentTitle: indexedTitle ? 'Estados Unidos' : '',
+              }],
+            }),
+          };
+        }
+        assert.equal(url, categoryPath);
+        return {
+          ok: true,
+          text: async () => '<head><meta name="content-title" content="Estados Unidos"><meta property="og:title" content="SEO title"></head>',
+        };
+      },
+      stubs: {
+        [resolve(ROOT, 'scripts/iberostar/i18n.js')]: 'export async function getTranslation(key, fallback) { return fallback; }',
+        [resolve(ROOT, 'scripts/iberostar/placeholders.js')]: 'export function getPlaceholder(key, fallback) { return fallback; }',
+      },
+    });
+    await blog.default(block);
+    assert.deepEqual(
+      [...block.querySelectorAll('.blog-split-category')].map((category) => category.textContent),
+      ['Estados Unidos', 'Estados Unidos', 'Custom authored category'],
+    );
+    assert.equal(block.querySelector('.blog-split-list-featured-column h2').textContent, 'Article 1');
+    sources.forEach((source, index) => assert.equal(block.children[index], source));
+    assert.equal(dom.window.document.title, 'Unchanged SEO title');
+    await blog.default(block);
+    assert.equal(block.querySelectorAll('.blog-split-list-rendered').length, 1);
+    assert.equal(block.querySelectorAll('.blog-split-category')[0].textContent, 'Estados Unidos');
+    assert.deepEqual(requests, indexedTitle ? ['/query-index.json'] : ['/query-index.json', categoryPath]);
+  }));
+});
+
 test('Blog featured and list images load eagerly while author images remain lazy', async (t) => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     url: 'https://www.iberostar.com/es-es/inspiration-guide/',
@@ -965,6 +1033,7 @@ test('Blog automatic sources do not feature an unrelated article when no match e
         ]; }
         export function getPageCategoryPath() { return ''; }
         export function articleMatchesCategory() { return false; }
+        export async function withCategoryTitles(items) { return items; }
       `,
     },
   });

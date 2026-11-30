@@ -7,6 +7,7 @@ import {
   articleMatchesCategory,
   getArticles,
   getPageCategoryPath,
+  withCategoryTitles,
 } from '../../scripts/inspiration-data.js';
 import {
   getTypedPageSuffix,
@@ -857,7 +858,7 @@ export default async function decorate(block) {
     || await getPlaceholder('readArticle', 'Leer artículo');
   const featuredReference = getFeaturedReference(block);
   let items = mode === 'manual'
-    ? splitManualItems(fromManualRows(block), maxItems, featuredReference)
+    ? await withCategoryTitles(splitManualItems(fromManualRows(block), maxItems, featuredReference))
     : await getAutoItems(block, mode, maxItems);
 
   // Manual source without authored article rows still honours the featured
