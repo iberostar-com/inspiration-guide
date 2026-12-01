@@ -462,6 +462,8 @@ docs/
   - `section`
 - Behavior:
   - preserve rich text source
+  - style original rich text nodes in place, preserving Universal Editor instrumentation without hidden copies
+  - wrap tables for horizontal scrolling without cloning their content
   - avoid flattening authored semantics
 - SEO/A11y:
   - keep native headings, lists, quotes, tables

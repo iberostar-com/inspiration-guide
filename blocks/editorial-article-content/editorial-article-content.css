@@ -3,10 +3,8 @@ main .editorial-article-content {
   font-family: var(--body-font-family);
 }
 
-main .editorial-article-content .editorial-article-content-source {
-  display: none;
-}
-
+main .editorial-article-content,
+main .editorial-article-content .editorial-article-content-row,
 main .editorial-article-content .editorial-article-content-rendered {
   display: grid;
   gap: 24px;

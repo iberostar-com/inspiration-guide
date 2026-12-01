@@ -1,47 +1,6 @@
-function getSourceRows(block) {
-  return [...block.children]
-    .filter((child) => !child.classList.contains('editorial-article-content-rendered'));
-}
-
 function getRichTextElement(row) {
   if (row.matches?.('[data-aue-prop="text"]')) return row;
   return row.querySelector?.('[data-aue-prop="text"]') || null;
-}
-
-function cloneChildren(source, target) {
-  [...source.childNodes].forEach((child) => target.append(child.cloneNode(true)));
-}
-
-function appendCellContent(row, target) {
-  [...row.children].forEach((cell) => {
-    if (cell.children.length) {
-      cloneChildren(cell, target);
-      return;
-    }
-
-    const text = cell.textContent?.trim();
-    if (text) {
-      const paragraph = document.createElement('p');
-      paragraph.textContent = text;
-      target.append(paragraph);
-    }
-  });
-}
-
-function renderTextRow(row, target) {
-  const richText = getRichTextElement(row);
-  if (richText) {
-    cloneChildren(richText, target);
-  } else {
-    appendCellContent(row, target);
-  }
-}
-
-function hideSource(block) {
-  getSourceRows(block).forEach((row) => {
-    row.classList.add('editorial-article-content-source');
-    row.setAttribute('aria-hidden', 'true');
-  });
 }
 
 /**
@@ -51,6 +10,8 @@ function hideSource(block) {
  */
 function wrapTables(article) {
   article.querySelectorAll('table').forEach((table) => {
+    if (table.parentElement.classList.contains('editorial-article-content-table-scroll')) return;
+
     const scroller = document.createElement('div');
     scroller.className = 'editorial-article-content-table-scroll';
     table.before(scroller);
@@ -59,19 +20,19 @@ function wrapTables(article) {
 }
 
 export default function decorate(block) {
-  block.querySelector(':scope > .editorial-article-content-rendered')?.remove();
-
-  const article = document.createElement('article');
-  article.className = 'editorial-article-content-rendered';
-
-  getSourceRows(block).forEach((row) => {
-    renderTextRow(row, article);
+  [...block.children].forEach((row) => {
+    row.classList.add('editorial-article-content-row');
+    const richText = getRichTextElement(row);
+    const contents = richText ? [richText] : [...row.children];
+    contents.forEach((content) => {
+      content.classList.add('editorial-article-content-rendered');
+      if (!content.children.length && content.textContent.trim()) {
+        const paragraph = document.createElement('p');
+        paragraph.append(...content.childNodes);
+        content.append(paragraph);
+      }
+    });
   });
 
-  wrapTables(article);
-
-  if (!article.children.length) return;
-
-  hideSource(block);
-  block.append(article);
+  wrapTables(block);
 }
